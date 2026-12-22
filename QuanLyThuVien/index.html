@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thư Viện Online – Đọc sách trực tuyến</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/reader.css">
+</head>
+<body>
+
+<div id="toasts" aria-live="polite"></div>
+
+<!-- Hộp thoại xác nhận dùng chung (ui.js) -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 id="modalTitle">Xác nhận</h3>
+    <p id="modalMsg"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel" type="button">Không</button>
+      <button class="btn primary" id="modalOk" type="button">Đồng ý</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= THANH MENU CHUNG (thay đổi theo người đăng nhập) ================= -->
+<header class="p-header">
+  <a class="p-brand" id="pBrand" href="#/">📚 <span>Thư Viện <b>Online</b></span></a>
+  <nav class="p-nav" id="pNav"></nav>
+  <div class="p-user" id="pUser"></div>
+</header>
+
+<!-- ================= KHU ĐỌC SÁCH (khách / người đọc) ================= -->
+<main id="pMain" class="app-main"></main>
+
+<!-- ================= KHU QUẢN LÝ (chỉ thủ thư) ================= -->
+<main id="staffMain" class="app-main hidden">
+
+  <!-- ---------- TỔNG QUAN ---------- -->
+  <section id="page-menu" class="page">
+    <div class="hero slim">
+      <h1>Xin chào, <span id="ovName"></span> 👋</h1>
+      <p>Khu vực quản lý thư viện · <b id="ovRole"></b></p>
+    </div>
+    <div class="wrap">
+      <div class="stat-grid">
+        <div class="stat"><small>Đầu sách</small><b id="ovSach">0</b><span>trong thư viện</span></div>
+        <div class="stat"><small>Đọc giả</small><b id="ovDocGia">0</b><span>đã đăng ký</span></div>
+        <div class="stat"><small>Đang mượn</small><b id="ovDangMuon">0</b><span>phiếu chưa trả</span></div>
+        <div class="stat danger"><small>Quá hạn</small><b id="ovQuaHan">0</b><span>phiếu mượn</span></div>
+      </div>
+      <h2 class="sec-title">Chức năng</h2>
+      <div class="menu-grid">
+        <a class="menu-card" href="#/quanly/docgia"><span>👥</span><b>Quản lý đọc giả</b></a>
+        <a class="menu-card" href="#/quanly/sach"><span>📖</span><b>Quản lý sách</b></a>
+        <a class="menu-card" href="#/quanly/theloai"><span>🏷️</span><b>Quản lý thể loại</b></a>
+        <a class="menu-card" href="#/quanly/muontra"><span>🔄</span><b>Quản lý mượn trả</b></a>
+        <a class="menu-card" href="#/quanly/thongke"><span>📊</span><b>Thống kê</b></a>
+        <a class="menu-card" href="#/quanly/caidat"><span>⚙️</span><b>Cài đặt</b></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- ĐỌC GIẢ (frmQuanLyDocGia) ---------- -->
+  <section id="page-docgia" class="page hidden"><div class="wrap">
+    <h1 class="p-title">Quản Lý Đọc Giả</h1>
+    <div class="card">
+      <h3>Thông tin đọc giả</h3>
+      <div class="form-grid">
+        <label class="field"><span>Mã đọc giả (tự động)</span><input id="dgMa" maxlength="10"></label>
+        <label class="field"><span>Họ tên</span><input id="dgTen" maxlength="100"></label>
+        <label class="field"><span>Số điện thoại</span><input id="dgSdt" maxlength="15"></label>
+        <label class="field"><span>Ngày đăng ký</span><input id="dgNgay" type="date"></label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="dgThem">Thêm</button>
+        <button class="btn" id="dgSua">Sửa</button>
+        <button class="btn danger" id="dgXoa">Xóa</button>
+        <button class="btn ghost" id="dgMoi">Làm mới</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h3>Danh sách đọc giả</h3>
+        <div class="tools">
+          <div id="dgSort"></div>
+          <div class="search">
+            <input id="dgTim" placeholder="Tìm theo mã, họ tên, số điện thoại...">
+            <button class="btn" id="dgTimBtn">Tìm kiếm</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="dgTable">
+          <thead><tr><th data-key="ma">Mã đọc giả</th><th data-key="ten">Họ tên</th><th data-key="sdt">Số điện thoại</th><th data-key="ngay">Ngày đăng ký</th></tr></thead>
+          <tbody id="dgBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ---------- SÁCH (frmQuanLySach) ---------- -->
+  <section id="page-sach" class="page hidden"><div class="wrap">
+    <h1 class="p-title">Quản Lý Sách</h1>
+    <div class="card">
+      <h3>Thông tin sách</h3>
+      <div class="form-grid">
+        <label class="field"><span>Mã sách (tự động)</span><input id="sMa" maxlength="10"></label>
+        <label class="field"><span>Tên sách</span><input id="sTen" maxlength="200"></label>
+        <label class="field"><span>Tác giả</span><input id="sTg" maxlength="100"></label>
+        <label class="field"><span>Năm xuất bản</span><input id="sNam" type="number" min="1000" max="2100"></label>
+        <label class="field"><span>Số lượng</span><input id="sSl" type="number" min="0"></label>
+        <label class="field"><span>Thể loại</span><select id="sTl"></select></label>
+        <label class="field wide"><span>Mô tả ngắn (người đọc sẽ thấy ở trang chi tiết sách)</span><textarea id="sMoTa" rows="2"></textarea></label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="sThem">Thêm</button>
+        <button class="btn" id="sSua">Sửa</button>
+        <button class="btn danger" id="sXoa">Xóa</button>
+        <button class="btn ghost" id="sMoi">Làm mới</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h3>Danh sách sách <small class="muted" id="sTong"></small></h3>
+        <div class="tools">
+          <div id="sSort"></div>
+          <div class="search"><input id="sTim" placeholder="Tìm theo mã, tên sách, tác giả..."></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="sTable">
+          <thead><tr><th data-key="ma">Mã sách</th><th data-key="ten">Tên sách</th><th data-key="tacGia">Tác giả</th><th data-key="nam">Năm XB</th><th data-key="sl">Số lượng</th><th data-key="tl">Thể loại</th></tr></thead>
+          <tbody id="sBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ---------- THỂ LOẠI (frmQuanLyTheLoai) ---------- -->
+  <section id="page-theloai" class="page hidden"><div class="wrap">
+    <h1 class="p-title">Quản Lý Thể Loại</h1>
+    <div class="card">
+      <h3>Thông tin thể loại</h3>
+      <div class="form-grid">
+        <label class="field"><span>Mã thể loại</span><input id="tlMa" maxlength="10"></label>
+        <label class="field"><span>Tên thể loại</span><input id="tlTen" maxlength="100"></label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="tlThem">Thêm</button>
+        <button class="btn" id="tlSua">Sửa</button>
+        <button class="btn danger" id="tlXoa">Xóa</button>
+        <button class="btn ghost" id="tlMoi">Làm mới</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h3>Danh sách thể loại</h3>
+        <div class="tools"><div id="tlSort"></div></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="tlTable">
+          <thead><tr><th data-key="ma">Mã thể loại</th><th data-key="ten">Tên thể loại</th><th data-key="soSach">Số đầu sách</th></tr></thead>
+          <tbody id="tlBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ---------- MƯỢN TRẢ (frmMuonTra) ---------- -->
+  <section id="page-muontra" class="page hidden"><div class="wrap">
+    <h1 class="p-title">Quản Lý Mượn Trả</h1>
+    <div class="card">
+      <h3>Thông tin phiếu mượn trả</h3>
+      <div class="form-grid">
+        <label class="field"><span>Mã phiếu</span><input id="mpMa" maxlength="10"></label>
+        <label class="field"><span>Mã đọc giả</span><input id="mpDg" list="dlDocGia" maxlength="10"></label>
+        <label class="field"><span>Mã nhân viên</span><input id="mpNv" list="dlNhanVien" maxlength="10"></label>
+        <label class="field"><span>Mã sách</span><input id="mpSach" list="dlSach" maxlength="10"></label>
+        <label class="field"><span>Ngày mượn</span><input id="mpNgayMuon" type="date"></label>
+        <label class="field"><span>Hạn trả</span><input id="mpHan" type="date"></label>
+        <label class="field"><span>Trạng thái</span>
+          <select id="mpTt"><option>Đang mượn</option><option>Đã trả</option><option>Trễ hạn</option></select>
+        </label>
+        <label class="field"><span>Ngày trả thực tế</span><input id="mpNgayTra" type="date" disabled></label>
+        <label class="field wide"><span>Ghi chú</span><input id="mpGhiChu" maxlength="200"></label>
+      </div>
+      <datalist id="dlDocGia"></datalist>
+      <datalist id="dlNhanVien"></datalist>
+      <datalist id="dlSach"></datalist>
+      <div class="actions">
+        <button class="btn primary" id="mpThem">Thêm</button>
+        <button class="btn" id="mpSua">Sửa</button>
+        <button class="btn danger" id="mpXoa">Xoá</button>
+        <button class="btn" id="mpLuu">Lưu</button>
+        <button class="btn ghost" id="mpHuy">Huỷ</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h3>Danh sách phiếu mượn trả</h3>
+        <div class="tools"><div id="mpSort"></div></div>
+      </div>
+      <div class="filters">
+        <label class="field"><span>Tìm kiếm</span><input id="mpTim" placeholder="Mã phiếu, mã ĐG, mã NV, trạng thái..."></label>
+        <label class="field"><span>Từ ngày</span><input id="mpTu" type="date"></label>
+        <label class="field"><span>Đến ngày</span><input id="mpDen" type="date"></label>
+        <button class="btn" id="mpLoc">Lọc</button>
+        <button class="btn ghost" id="mpBoLoc">Bỏ lọc</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="mpTable">
+          <thead><tr><th data-key="ma">Mã phiếu</th><th data-key="dg">Mã ĐG</th><th data-key="nv">Mã NV</th><th data-key="sach">Mã sách</th><th data-key="ngayMuon">Ngày mượn</th><th data-key="han">Hạn trả</th><th data-key="ngayTra">Ngày trả TT</th><th data-key="tt">Trạng thái</th><th>Ghi chú</th></tr></thead>
+          <tbody id="mpBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ---------- THỐNG KÊ (frmThongKe) ---------- -->
+  <section id="page-thongke" class="page hidden"><div class="wrap">
+    <h1 class="p-title">Thống Kê</h1>
+    <div class="stat-grid">
+      <div class="stat"><small>Tổng số sách</small><b id="tkSach">0</b><span>quyển sách</span></div>
+      <div class="stat"><small>Tổng số đọc giả</small><b id="tkDocGia">0</b><span>đọc giả</span></div>
+      <div class="stat"><small>Đang mượn</small><b id="tkDangMuon">0</b><span>phiếu mượn</span></div>
+      <div class="stat danger"><small>Quá hạn</small><b id="tkQuaHan">0</b><span>phiếu mượn</span></div>
+      <div class="stat"><small>Nhân viên</small><b id="tkNhanVien">0</b><span>nhân viên</span></div>
+      <div class="stat online"><small>Người đọc online</small><b id="tkNguoiDoc">0</b><span>tài khoản</span></div>
+      <div class="stat online"><small>Lượt đọc online</small><b id="tkLuotDoc">0</b><span>lượt đọc</span></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h3>📈 Sách được đọc online nhiều nhất</h3>
+        <select id="tkTopKy" class="inline-select">
+          <option value="0">Mọi thời gian</option>
+          <option value="7">7 ngày qua</option>
+          <option value="30">30 ngày qua</option>
+        </select>
+      </div>
+      <div id="tkTop"></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h3>Thống kê chi tiết</h3>
+        <div class="tools"><div id="tkSort"></div></div>
+      </div>
+      <div class="filters">
+        <label class="field"><span>Loại thống kê</span>
+          <select id="tkLoai"><option>Tất cả</option><option>Sách</option><option>Đọc giả</option><option>Mượn trả</option><option>Doanh thu</option></select>
+        </label>
+        <label class="field"><span>Tên đối tượng</span><input id="tkTim" placeholder="Nhập tên..."></label>
+        <label class="field"><span>Từ ngày</span><input id="tkTu" type="date"></label>
+        <label class="field"><span>Đến ngày</span><input id="tkDen" type="date"></label>
+        <button class="btn" id="tkLoc">Lọc</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="tkTable">
+          <thead><tr><th data-key="loai">Loại thống kê</th><th data-key="ten">Tên đối tượng</th><th data-key="giaTri">Giá trị</th><th data-key="ngay">Ngày</th></tr></thead>
+          <tbody id="tkBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ---------- CÀI ĐẶT (frmCaiDat) ---------- -->
+  <section id="page-caidat" class="page hidden"><div class="wrap">
+    <h1 class="p-title">Cài Đặt</h1>
+    <div class="card narrow">
+      <h3>Tài khoản</h3>
+      <p>Đang đăng nhập: <b id="cdTen"></b> (<span id="cdQuyen"></span>)</p>
+      <div class="actions">
+        <button class="btn danger" data-act="logout">Đăng xuất</button>
+      </div>
+    </div>
+    <div class="card narrow">
+      <h3>Dữ liệu</h3>
+      <p class="muted">Dữ liệu được lưu trong trình duyệt (localStorage). Bạn có thể đưa về dữ liệu mẫu ban đầu.</p>
+      <div class="actions">
+        <button class="btn" id="btnResetData">Khôi phục dữ liệu mẫu</button>
+      </div>
+    </div>
+  </div></section>
+
+</main>
+
+<footer class="p-footer">
+  <span>© Thư Viện Online – Đọc sách trực tuyến &amp; mượn sách tại quầy</span>
+  <span class="muted">Một cổng đăng nhập chung cho thủ thư và người đọc</span>
+</footer>
+
+<!-- ============ ĐĂNG NHẬP / ĐĂNG KÝ (DUY NHẤT cho mọi tài khoản) ============ -->
+<div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Đăng nhập">
+  <div class="modal-box auth-box">
+    <button class="auth-close" id="authClose" type="button" aria-label="Đóng">✕</button>
+    <div class="auth-tabs">
+      <button type="button" data-tab="login" class="active">Đăng nhập</button>
+      <button type="button" data-tab="register">Đăng ký</button>
+    </div>
+    <p id="authNote" class="muted auth-note"></p>
+
+    <form id="formLogin" autocomplete="off">
+      <label class="field"><span>Tài khoản</span><input id="lgTk" placeholder="Nhập tài khoản"></label>
+      <label class="field"><span>Mật khẩu</span><input id="lgMk" type="password" placeholder="Nhập mật khẩu"></label>
+      <button class="btn primary block" type="submit">Đăng nhập</button>
+      <p class="hint">Thủ thư sẽ vào khu quản lý, người đọc sẽ vào khu đọc sách.<br>
+        Tài khoản mẫu — thủ thư: <b>admin</b> / <b>123</b> · người đọc: <b>nguoidoc</b> / <b>123456</b></p>
+    </form>
+
+    <form id="formRegister" class="hidden" autocomplete="off">
+      <p class="muted auth-sub">Đăng ký tài khoản người đọc để đọc sách online, thích và theo dõi sách.</p>
+      <label class="field"><span>Họ tên</span><input id="rgTen" placeholder="Nguyễn Văn A"></label>
+      <label class="field"><span>Tài khoản</span><input id="rgTk" placeholder="3–30 ký tự, không dấu"></label>
+      <label class="field"><span>Mật khẩu</span><input id="rgMk" type="password" placeholder="Tối thiểu 6 ký tự"></label>
+      <label class="field"><span>Nhập lại mật khẩu</span><input id="rgMk2" type="password" placeholder="Nhập lại mật khẩu"></label>
+      <button class="btn primary block" type="submit">Tạo tài khoản</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/hash.js"></script>
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/sort.js"></script>
+<script src="js/library.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/docgia.js"></script>
+<script src="js/sach.js"></script>
+<script src="js/theloai.js"></script>
+<script src="js/muontra.js"></script>
+<script src="js/thongke.js"></script>
+<script src="js/staff.js"></script>
+<script src="js/portal.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
