@@ -1,6 +1,8 @@
+import { Sort } from '../utils/Sort.js'; // Nhập Sort từ ../utils/Sort.js.
+import { $, $$, esc } from "./UI.js"; // Nhập $, $$, esc từ ./UI.js.
 'use strict';
 /**
- * Sắp xếp dùng chung cho MỌI danh sách (trang quản lý lẫn cổng đọc sách).
+ * Sắp xếp dùng chung cho MỌI danh sách (trang quản lý trong khu quản lý).
  *
  *  - Chữ:  theo bảng chữ cái tiếng Việt (a, à, á, ả, ã, ạ, ă, â, b, c, d, đ, e, ê...), "S002" đứng trước "S010"
  *  - Số:   tăng dần (nhỏ → lớn) hoặc giảm dần (lớn → nhỏ), so sánh theo giá trị số chứ không theo chữ
@@ -13,7 +15,7 @@
  *   SortUI.mount({ host, table, cols: COLS, state, onChange: render });   // gắn ô chọn + nút đổi chiều + tiêu đề cột bấm được
  *   SortUI.sort(danhSach, state, COLS);                                    // gọi trong hàm render
  */
-const SortUI = (() => {
+export const SortUI = (() => {
   const vi = new Intl.Collator('vi', { numeric: true });
   const isEmpty = (v) => v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v));
   const isNum = (v) => /^-?\d+(\.\d+)?$/.test(String(v).trim());
@@ -24,37 +26,15 @@ const SortUI = (() => {
     auto: ['Tăng dần', 'Giảm dần']
   };
 
-  function compare(a, b, type) {
-    if (type === 'num') return Number(a) - Number(b);
-    if (type === 'date') return a < b ? -1 : a > b ? 1 : 0;
-    if (type === 'auto' && isNum(a) && isNum(b)) return Number(a) - Number(b);
-    return vi.compare(String(a), String(b));
-  }
-
-  /** Sắp xếp tại chỗ rồi trả về chính mảng đó */
-  function sort(list, state, cols) {
-    const c = cols[state.key];
-    if (!c) return list;
-    const dau = cols[Object.keys(cols)[0]]; // cột đầu tiên dùng để phân thứ tự khi giá trị bằng nhau
-    const sign = state.dir === 'desc' ? -1 : 1;
-    const hoa = (x, y) => (dau && dau !== c && !isEmpty(dau.get(x)) && !isEmpty(dau.get(y))
-      ? compare(dau.get(x), dau.get(y), dau.type) : 0);
-    return list.sort((x, y) => {
-      const a = c.get(x), b = c.get(y);
-      const ea = isEmpty(a), eb = isEmpty(b);
-      if (ea || eb) return ea && eb ? hoa(x, y) : (ea ? 1 : -1); // ô trống luôn xuống cuối
-      return sign * compare(a, b, c.type) || hoa(x, y);
-    });
-  }
-
+  const { sort, compare } = Sort;
   /** Gắn điều khiển sắp xếp. host: nơi vẽ ô chọn + nút đổi chiều (tùy chọn); table: bảng có <th data-key="..."> (tùy chọn) */
   function mount({ host, table, cols, state, onChange }) {
     const keys = Object.keys(cols);
     if (host) {
-      host.classList.add('sort-ctl');
+      host.classList.add('sort-ctl'); // Gọi host.classList.add với các đối số ở đây.
       host.innerHTML = '<span>Sắp xếp theo</span><select title="Tiêu chí sắp xếp">' +
         keys.map((k) => `<option value="${esc(k)}">${esc(cols[k].label)}</option>`).join('') +
-        '</select><button type="button" class="btn sort-dir"></button>';
+        '</select><button type="button" class="btn sort-dir"></button>'; // Cập nhật nội dung HTML của host.
     }
     const sel = host ? $('select', host) : null;
     const btn = host ? $('.sort-dir', host) : null;
@@ -66,30 +46,30 @@ const SortUI = (() => {
       if (sel) sel.value = state.key;
       if (btn && c) {
         const [tang, giam] = NHAN[c.type] || NHAN.text;
-        btn.textContent = state.dir === 'asc' ? '↑ ' + tang : '↓ ' + giam;
-        btn.title = 'Bấm để đổi chiều sắp xếp';
+        btn.textContent = state.dir === 'asc' ? '↑ ' + tang : '↓ ' + giam; // Cập nhật btn.textContent bằng giá trị bên phải.
+        btn.title = 'Bấm để đổi chiều sắp xếp'; // Cập nhật btn.title bằng giá trị bên phải.
       }
       heads.forEach((th) => {
         const dangXep = th.dataset.key === state.key;
-        th.dataset.dir = dangXep ? state.dir : '';
-        th.setAttribute('aria-sort', dangXep ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
-      });
+        th.dataset.dir = dangXep ? state.dir : ''; // Cập nhật th.dataset.dir bằng giá trị bên phải.
+        th.setAttribute('aria-sort', dangXep ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none'); // Gọi th.setAttribute với các đối số ở đây.
+      }); // Duyệt các phần tử và chạy hàm được truyền cho từng phần tử.
     };
     const chon = (k) => {
-      if (state.key === k) state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+      if (state.key === k) state.dir = state.dir === 'asc' ? 'desc' : 'asc'; // Cập nhật state.dir bằng giá trị bên phải.
       else { state.key = k; state.dir = batDau(k); }
-      refresh(); onChange();
+      refresh(); onChange(); // Gọi onChange với các đối số ở đây.
     };
 
     if (sel) sel.onchange = () => { state.key = sel.value; state.dir = batDau(state.key); refresh(); onChange(); };
     if (btn) btn.onclick = () => { state.dir = state.dir === 'asc' ? 'desc' : 'asc'; refresh(); onChange(); };
     heads.forEach((th) => {
-      th.classList.add('sortable');
-      th.title = 'Bấm để sắp xếp (bấm lần nữa để đổi chiều)';
-      th.onclick = () => chon(th.dataset.key);
-    });
-    refresh();
-  }
+      th.classList.add('sortable'); // Gọi th.classList.add với các đối số ở đây.
+      th.title = 'Bấm để sắp xếp (bấm lần nữa để đổi chiều)'; // Cập nhật th.title bằng giá trị bên phải.
+      th.onclick = () => chon(th.dataset.key); // Gắn hàm xử lý khi bấm vào phần tử.
+    }); // Duyệt các phần tử và chạy hàm được truyền cho từng phần tử.
+    refresh(); // Gọi refresh với các đối số ở đây.
+  } // Gắn điều khiển sắp xếp.
 
-  return { sort, compare, mount };
-})();
+  return { sort, compare, mount }; // Trả kết quả cho nơi gọi và kết thúc lần chạy hàm.
+})(); // Khai báo SortUI và gán giá trị bên phải để dùng trong phần xử lý tiếp theo.

@@ -1,0 +1,199 @@
+.hidden { display: none !important; } /* Định dạng .hidden */
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(135deg,#e8f1ff,#f7faff 65%,#d6e7ff); } /* Định dạng .login-page */
+.login-panel { width: min(100%,420px); background: white; padding: 36px; border: 1px solid #cbdcf3; border-radius: 16px; box-shadow: 0 14px 40px #163d7020; } /* bố trí vùng nội dung */
+.login-icon { font-size: 36px; } /* Định dạng .login-icon */
+.login-eyebrow { color: #2359a4; font-size: 12px; font-weight: 700; letter-spacing: .12em; margin: 12px 0 6px; } /* Định dạng .login-eyebrow */
+.login-panel h1, .menu-intro h1 { color: #173b70; margin: 0 0 8px; } /* bố trí vùng nội dung */
+.login-panel form { display: grid; gap: 12px; margin-top: 24px; } /* định dạng ô nhập, bố trí vùng nội dung */
+.login-error { color: #b42318; margin: 0; } /* Định dạng .login-error */
+.login-error:empty { display: none; } /* Định dạng .login-error:empty */
+.menu-intro { margin: 32px 0 24px; } /* bố trí vùng nội dung */
+.management-menu .menu-card { border: 1px solid #cbdcf3; background: #fff; color: #17447e; } /* bố trí vùng nội dung */
+#staffHeader { flex-wrap: wrap; } /* Định dạng #staffHeader */
+#logoutBtn { font-weight: 700; } /* Định dạng #logoutBtn */
+
+/* Thanh điều hướng quản lý */
+#staffHeader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid #dbe5f2;
+  box-shadow: 0 3px 14px rgba(24, 57, 103, .07);
+} /* Định dạng #staffHeader */
+#staffHeader .p-brand { font-size: 19px; color: #16375e; } /* bố trí thanh điều hướng */
+#staffNav {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #e0e9f5;
+  border-radius: 13px;
+  background: #f3f7fd;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: center;
+} /* Định dạng #staffNav */
+#staffNav > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: #39516f;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+} /* Định dạng #staffNav > a */
+#staffNav svg { width: 17px; height: 17px; flex: none; } /* Định dạng #staffNav svg */
+#staffNav > a:hover { background: #e1edfc; color: #174f9b; } /* Định dạng #staffNav > a:hover */
+#staffNav > a.active {
+  color: #fff;
+  background: #185db5;
+  box-shadow: 0 2px 5px rgba(24, 93, 181, .24);
+} /* Định dạng #staffNav > a.active */
+#staffHeader .p-user { gap: 10px; } /* Định dạng #staffHeader .p-user */
+#staffName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #edf4fe;
+  color: #234675;
+  font-size: 14px;
+} /* bố trí thanh điều hướng */
+#staffName::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: #d4e5fb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23235da5' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='3.2'/%3E%3Cpath d='M5.5 19c0-4 2.8-6 6.5-6s6.5 2 6.5 6'/%3E%3C/svg%3E") center / 18px no-repeat;
+} /* bố trí thanh điều hướng */
+#logoutBtn {
+  padding: 9px 14px;
+  border: 1px solid #d2def0;
+  border-radius: 10px;
+  background: #fff;
+  color: #34567f;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+} /* Định dạng #logoutBtn */
+#logoutBtn:hover { background: #fff1f1; border-color: #e9b4b4; color: #ae3030; } /* Định dạng #logoutBtn:hover */
+#staffNav a:focus-visible, #logoutBtn:focus-visible {
+  outline: 2px solid #2677d5;
+  outline-offset: 3px;
+} /* Định dạng #staffNav a:focus-visible, #logoutBtn:focus-visible */
+@media (max-width: 1150px) {
+  #staffHeader { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; } /* Định dạng #staffHeader */
+  #staffNav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+    justify-content: flex-start;
+    overflow-x: auto;
+    width: 100%;
+  } /* Định dạng #staffNav */
+}
+@media (max-width: 560px) {
+  #staffHeader { padding: 10px 12px; } /* Định dạng #staffHeader */
+  #staffHeader .p-brand { font-size: 16px; } /* bố trí thanh điều hướng */
+  #staffName { max-width: 105px; padding: 5px; font-size: 12px; } /* bố trí thanh điều hướng */
+  #staffName::before { display: none; } /* bố trí thanh điều hướng */
+  #staffNav > a { padding: 8px 10px; } /* Định dạng #staffNav > a */
+  #logoutBtn { padding: 8px 9px; font-size: 12px; } /* Định dạng #logoutBtn */
+}
+@media (prefers-reduced-motion: reduce) {
+  #staffNav > a { transition: none; } /* Định dạng #staffNav > a */
+}
+@media (max-width: 1150px) { #staffNav { flex-wrap: nowrap; } #staffNav > a { flex: 0 0 auto; } }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #cbdcf1;
+  border-radius: 10px;
+  background: #edf4fe;
+  color: #23558f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+} /* điều chỉnh màu giao diện, định dạng nút */
+.theme-toggle svg { width: 18px; height: 18px; } /* điều chỉnh màu giao diện, định dạng nút */
+.theme-toggle:hover { background: #dceafa; } /* điều chỉnh màu giao diện, định dạng nút */
+.theme-toggle:focus-visible { outline: 2px solid #2677d5; outline-offset: 3px; } /* điều chỉnh màu giao diện, định dạng nút */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101a29;
+  --card: #192638;
+  --text: #e0e9f6;
+  --muted: #a6b7cb;
+  --line: #304157;
+  --primary: #80b7ff;
+  --primary-2: #59a8e8;
+  --primary-soft: #233d5e;
+  --navy: #e0edff;
+  --danger: #ff9696;
+  --ok: #79d9aa;
+  --warn: #f1c173;
+  --shadow: 0 2px 12px rgba(0, 0, 0, .22);
+} /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] #staffHeader,
+[data-theme="dark"] .card,
+[data-theme="dark"] .modal-box,
+[data-theme="dark"] .login-panel,
+[data-theme="dark"] .menu-card,
+[data-theme="dark"] .management-menu .menu-card {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--line);
+}
+[data-theme="dark"] .login-page { background: linear-gradient(135deg, #101a29, #213854); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] .login-panel h1,
+[data-theme="dark"] .menu-intro h1,
+[data-theme="dark"] .login-eyebrow,
+[data-theme="dark"] #staffHeader .p-brand { color: #c4ddff; }
+[data-theme="dark"] #staffNav,
+[data-theme="dark"] #staffName,
+[data-theme="dark"] .theme-toggle,
+[data-theme="dark"] #logoutBtn,
+[data-theme="dark"] .btn,
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: #223249;
+  color: var(--text);
+  border-color: #38506c;
+}
+[data-theme="dark"] #staffNav > a { color: #c0d4ef; } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] #staffNav > a:hover,
+[data-theme="dark"] .theme-toggle:hover,
+[data-theme="dark"] #logoutBtn:hover,
+[data-theme="dark"] .btn:hover { background: #304969; color: #fff; }
+[data-theme="dark"] #staffNav > a.active,
+[data-theme="dark"] .btn.primary { background: #2868b8; border-color: #397ccc; color: #fff; } /* điều chỉnh màu giao diện, định dạng bảng và số liệu, định dạng nút */
+[data-theme="dark"] table.data th { background: #24354b; color: var(--text); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] table.data td { border-color: var(--line); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] table.data tbody tr:hover,
+[data-theme="dark"] table.data th.sortable:hover { background: #263b55; } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] table.data tbody tr.selected { background: var(--primary-soft); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu, định dạng ô nhập */
+[data-theme="dark"] input[readonly], [data-theme="dark"] input:disabled { background: #1a283b; color: var(--muted); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu, định dạng ô nhập */
+[data-theme="dark"] .modal-box p { color: var(--muted); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] .badge.ok, [data-theme="dark"] .tag.ok { background: #193d32; color: var(--ok); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] .badge.warn { background: #43341e; color: var(--warn); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] .badge.bad, [data-theme="dark"] .tag.bad { background: #49292f; color: var(--danger); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+[data-theme="dark"] .btn.danger { color: var(--danger); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu, định dạng nút */
+[data-theme="dark"] .login-error { color: var(--danger); } /* điều chỉnh màu giao diện, định dạng bảng và số liệu */
+@media (max-width: 560px) {
+  .theme-toggle { padding: 6px 8px; } /* điều chỉnh màu giao diện, định dạng nút */
+  #staffHeader .p-user { gap: 5px; } /* Định dạng #staffHeader .p-user */
+}

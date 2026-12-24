@@ -1,213 +1,70 @@
-'use strict';
-/**
- * ĐIỂM VÀO CỦA ỨNG DỤNG (một trang duy nhất: index.html)
- *  - Định tuyến theo #: khu đọc sách (#/...) và khu quản lý (#/quanly/...)
- *  - Thanh menu thay đổi theo người đăng nhập (khách / người đọc / thủ thư)
- *  - Hộp đăng nhập/đăng ký DUY NHẤT cho mọi loại tài khoản
- *
- * Phân quyền: chỉ thủ thư (nhanVien) mới vào được #/quanly/*; người đọc bị chặn,
- * thủ thư thì không dùng thích/theo dõi của người đọc.
- */
-const App = (() => {
-  let pending = null; // trang người dùng định vào trước khi bị yêu cầu đăng nhập
+import { Auth } from './services/AuthService.js'; // Nhập Auth từ ./services/AuthService.js.
+import { DB } from './core/Database.js'; // Nhập DB từ ./core/Database.js.
+import { Staff } from './controllers/StaffController.js'; // Nhập Staff từ ./controllers/StaffController.js.
+import { $ } from './views/UI.js'; // Nhập $ từ ./views/UI.js.
+import { Theme } from './utils/Theme.js'; // Nhập Theme từ ./utils/Theme.js.
 
-  const NAV_DOC = [
-    ['tim', '🔍 Tìm kiếm', '#/tim'],
-    ['thuvien', '📚 Thư viện cá nhân', '#/thuvien'],
-    ['gioithieu', 'ℹ️ Giới thiệu', '#/gioithieu']
-  ];
-  const NAV_QL = [
-    ['menu', '🏠 Tổng quan', '#/quanly'],
-    ['docgia', '👥 Đọc giả', '#/quanly/docgia'],
-    ['sach', '📖 Sách', '#/quanly/sach'],
-    ['theloai', '🏷️ Thể loại', '#/quanly/theloai'],
-    ['muontra', '🔄 Mượn trả', '#/quanly/muontra'],
-    ['thongke', '📊 Thống kê', '#/quanly/thongke'],
-    ['caidat', '⚙️ Cài đặt', '#/quanly/caidat']
+export const App = (() => {
+  const pages = [
+    ['menu', 'Menu'], ['sach', 'Sách'], ['docgia', 'Đọc giả'],
+    ['theloai', 'Thể loại'], ['muontra', 'Mượn trả'],
+    ['thongke', 'Thống kê']
   ];
 
-  /* ---------------- Thanh menu ---------------- */
+  const navIcons = {
+    "menu": "<rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"2\"/>",
+    "sach": "<path d=\"M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13\"/>",
+    "docgia": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1\"/>",
+    "theloai": "<path d=\"M3 11 11 3h8l2 2v8l-8 8z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\"1.3\"/>",
+    "muontra": "<path d=\"M4 8h15l-4-4m5 12H5l4 4M19 8l-4 4M5 16l4-4\"/>",
+    "thongke": "<path d=\"M4 20h17M7 16v-5m5 5V5m5 11V8\"/>"
+  };
 
-  function renderHeader(parts) {
-    const nv = Auth.nhanVien();
-    const u = Auth.current();
-    const dangO = nv && parts[0] === 'quanly' ? (parts[1] || 'menu') : (parts[0] || '');
-    $('#pBrand').href = nv ? '#/quanly' : '#/';
-    $('#pNav').innerHTML = (nv ? NAV_QL : NAV_DOC)
-      .map(([k, t, h]) => `<a href="${h}" class="${k === dangO ? 'active' : ''}">${t}</a>`).join('');
-    $('#pUser').innerHTML = u
-      ? `<span class="p-hello" title="${esc(u.ten)}">👤 ${esc(u.ten)}${nv ? ` <small class="role-tag">${esc(nv.quyen)}</small>` : ''}</span>
-         <button class="btn ghost" data-act="logout">Đăng xuất</button>`
-      : '<button class="btn primary" data-act="login">Đăng nhập</button>';
-  }
-
-  function hienKhu(khu) {
-    $('#pMain').classList.toggle('hidden', khu !== 'reader');
-    $('#staffMain').classList.toggle('hidden', khu !== 'staff');
-  }
-
-  /* ---------------- Định tuyến ---------------- */
-
-  /** Tách #/duong/dan?tham=so thành các phần */
-  function phanTich() {
-    const raw = location.hash.replace(/^#\/?/, '');
-    const [duongDan, qs = ''] = raw.split('?');
-    const parts = duongDan.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
-    return { parts, params: new URLSearchParams(qs) };
-  }
-
-  /** giuViTri = true khi vẽ lại do đồng bộ dữ liệu (không cuộn lên đầu trang) */
-  function route(giuViTri) {
-    const { parts, params } = phanTich();
-    const nv = Auth.nhanVien();
-    const nd = Auth.nguoiDoc();
-
-    // ----- Khu quản lý: chỉ dành cho thủ thư -----
-    if (parts[0] === 'quanly') {
-      if (nv) {
-        hienKhu('staff');
-        renderHeader(parts);
-        return Staff.show(parts[1] || 'menu', parts[2]);
-      }
-      if (nd) {
-        UI.toast('Tài khoản người đọc không có quyền vào khu quản lý.', 'warn');
-        location.hash = '#/';
-        return;
-      }
-      // Khách: cho xem trang chủ phía sau và yêu cầu đăng nhập
-      pending = location.hash;
-      hienKhu('reader');
-      renderHeader([]);
-      Portal.show([], params);
-      moAuth('login', 'Khu vực quản lý chỉ dành cho thủ thư. Vui lòng đăng nhập.');
-      return;
+  /** Hiển thị màn hình đăng nhập hoặc trang quản lý theo đường dẫn. */
+  function route() {
+    const user = Auth.nhanVien(); // Lấy phiên nhân viên để quyết định hiển thị màn hình đăng nhập hay khu quản lý.
+    $('#loginPage').classList.toggle('hidden', !!user); // Gọi .classList.toggle với các đối số ở đây.
+    $('#staffHeader').classList.toggle('hidden', !user); // Gọi .classList.toggle với các đối số ở đây.
+    $('#staffMain').classList.toggle('hidden', !user); // Gọi .classList.toggle với các đối số ở đây.
+    if (!user) {
+      document.title = 'Đăng nhập – Quản lý thư viện'; // Cập nhật document.title bằng giá trị bên phải.
+      return; // Kết thúc hàm tại đây.
     }
-
-    // Thủ thư không có thư viện cá nhân của người đọc
-    if (nv && parts[0] === 'thuvien') { location.hash = '#/quanly'; return; }
-
-    hienKhu('reader');
-    renderHeader(parts);
-    document.title = 'Thư Viện Online – Đọc sách trực tuyến';
-    if (!giuViTri) window.scrollTo(0, 0);
-    Portal.show(parts, params, giuViTri);
-  }
-
-  /** Màn hình "cần đăng nhập" dùng cho các trang riêng tư (gọi từ portal.js) */
-  function canLogin(thongDiep, tieuDe) {
-    pending = location.hash;
-    $('#pMain').innerHTML = `<div class="wrap"><div class="empty-box">${esc(thongDiep)}</div>
-      <p class="center"><button class="btn primary" data-act="login">Đăng nhập / Đăng ký</button></p></div>`;
-    document.title = tieuDe + ' – Thư Viện Online';
-    moAuth('login', thongDiep);
-  }
-
-  /* ---------------- Hộp đăng nhập / đăng ký ---------------- */
-
-  function moAuth(tab = 'login', ghiChu = '') {
-    $('#authModal').classList.remove('hidden');
-    chuyenTab(tab);
-    $('#authNote').textContent = ghiChu;
-    $(tab === 'login' ? '#lgTk' : '#rgTen').focus();
-  }
-  const dongAuth = () => $('#authModal').classList.add('hidden');
-  function chuyenTab(tab) {
-    $$('.auth-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-    $('#formLogin').classList.toggle('hidden', tab !== 'login');
-    $('#formRegister').classList.toggle('hidden', tab !== 'register');
-  }
-
-  /** Sau khi đăng nhập/đăng ký thành công: thủ thư -> khu quản lý, người đọc -> khu đọc sách */
-  function sauDangNhap(s) {
-    dongAuth();
-    let dich = pending;
-    pending = null;
-    if (s.loai === 'nhanvien') {
-      UI.toast('Đăng nhập thành công! Chào mừng ' + s.quyen, 'success');
-      if (!dich || !dich.startsWith('#/quanly')) dich = '#/quanly';
-    } else {
-      UI.toast('Xin chào, ' + s.ten + '!', 'success');
-      if (dich && dich.startsWith('#/quanly')) {
-        UI.toast('Tài khoản người đọc không có quyền vào khu quản lý.', 'warn');
-        dich = '#/';
-      }
-    }
-    if (dich && location.hash !== dich) location.hash = dich; else route();
-  }
-
-  function khoiTaoAuth() {
-    $$('.auth-tabs button').forEach((b) => b.addEventListener('click', () => chuyenTab(b.dataset.tab)));
-    $('#authClose').addEventListener('click', dongAuth);
-    $('#authModal').addEventListener('click', (e) => { if (e.target.id === 'authModal') dongAuth(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dongAuth(); });
-
-    $('#formLogin').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const r = Auth.dangNhap($('#lgTk').value, $('#lgMk').value);
-      if (r.loi) return UI.toast(r.loi, r.loi.startsWith('Vui lòng') ? 'warn' : 'error');
-      $('#formLogin').reset();
-      sauDangNhap(r.ok);
-    });
-    $('#formRegister').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const r = Auth.dangKy($('#rgTen').value, $('#rgTk').value, $('#rgMk').value, $('#rgMk2').value);
-      if (r.loi) return UI.toast(r.loi, 'warn');
-      $('#formRegister').reset();
-      sauDangNhap(r.ok);
-    });
-  }
-
-  /**
-   * Dữ liệu vừa được đổi ở tab/cửa sổ khác (ví dụ thủ thư thêm sách) -> cập nhật màn hình đang mở
-   * mà KHÔNG làm mất thứ người dùng đang làm (đang gõ tìm kiếm, đang đọc dở, đang soạn chương chưa lưu).
-   */
-  function dongBo() {
-    if (!$('#staffMain').classList.contains('hidden')) { Staff.refresh(); return; }
-    const { parts } = phanTich();
-    if (parts[0] === 'doc') { // đang đọc: chỉ vẽ lại nếu sách/chương đang đọc không còn nữa
-      const s = DB.find('sach', parts[1]);
-      if (!s || !Lib.coBanDienTu(s) || (parseInt(parts[2], 10) || 0) >= s.chuong.length) route(true);
-      return;
-    }
-    route(true);
-  }
-
-  /* ---------------- Khởi động ---------------- */
+    const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); // Bỏ tiền tố hash và tách đường dẫn thành các phần để chọn trang.
+    const page = parts[0] === 'quanly' && pages.some(([key]) => key === parts[1]) ? parts[1] : 'menu'; // Chọn khóa trang hợp lệ trong pages, nếu không có thì dùng menu.
+    $('#staffName').textContent = user.ten; // Cập nhật .textContent bằng giá trị bên phải.
+    $('#staffNav').innerHTML = pages.map(([key, label]) => {
+      const active = key === page;
+      const icon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + navIcons[key] + '</svg>';
+      return '<a href="#/quanly/' + (key === 'menu' ? '' : key) + '" class="' + (active ? 'active' : '') +
+        '"' + (active ? ' aria-current="page"' : '') + '>' + icon + '<span>' + label + '</span></a>'; // Trả kết quả cho nơi gọi và kết thúc lần chạy hàm.
+    }).join(''); // Cập nhật nội dung HTML của .
+    Staff.show(page); // Truyền khóa trang cho Staff để đổi phần HTML đang hiển thị.
+  } // Chọn màn hình theo đường dẫn và phiên hiện tại.
 
   function init() {
-    khoiTaoAuth();
-    Staff.init();
-    DB.onSync = dongBo; // đồng bộ giữa các tab (xem db.js)
-    window.addEventListener('hashchange', () => route());
-
-    // Nút thao tác dùng chung: đăng nhập, đăng xuất, thích, theo dõi
-    document.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-act]');
-      if (!b) return;
-      const act = b.dataset.act;
-      if (act === 'login') { pending = location.hash; return moAuth('login'); }
-      if (act === 'logout') {
-        Auth.logout();
-        UI.toast('Đã đăng xuất.', 'info');
-        pending = null;
-        if (location.hash !== '#/') location.hash = '#/'; else route();
-        return;
-      }
-      if (act === 'thich' || act === 'theodoi') {
-        if (Auth.nhanVien()) return UI.toast('Tài khoản thủ thư không dùng được chức năng này. Hãy đăng nhập bằng tài khoản người đọc.', 'warn');
-        const u = Auth.nguoiDoc();
-        if (!u) { pending = location.hash; return moAuth('login', 'Đăng nhập để lưu sách vào thư viện cá nhân.'); }
-        const bat = Lib.bat(u.ma, b.dataset.ma, act === 'thich' ? 'thich' : 'theoDoi');
-        UI.toast(act === 'thich'
-          ? (bat ? 'Đã thêm vào mục "Đã thích".' : 'Đã bỏ thích.')
-          : (bat ? 'Đã theo dõi sách này.' : 'Đã bỏ theo dõi.'), 'success');
-        route();
-      }
-    });
-
-    route();
-  }
-
-  document.addEventListener('DOMContentLoaded', init);
-  return { route, canLogin };
-})();
+    Theme.init(); // Khởi tạo màu giao diện và nút chuyển sáng tối.
+    Staff.init(); // Gắn sự kiện cho các màn hình quản lý.
+    DB.onSync = () => { if (Auth.nhanVien()) Staff.refresh(); else route(); }; // Cập nhật DB.onSync bằng giá trị bên phải.
+    $('#formLogin').addEventListener('submit', (event) => {
+      event.preventDefault(); // Gọi event.preventDefault với các đối số ở đây.
+      const result = Auth.dangNhap($('#lgTk').value, $('#lgMk').value); // Gửi giá trị hai ô nhập cho dịch vụ đăng nhập, nhận kết quả ok hoặc loi.
+      $('#loginError').textContent = result.loi || ''; // Cập nhật .textContent bằng giá trị bên phải.
+      if (result.loi) return; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
+      $('#formLogin').reset(); // Gọi .reset với các đối số ở đây.
+      location.hash = '#/quanly'; // Đặt đường dẫn về menu quản lý sau khi đăng nhập thành công.
+      route(); // Gọi route với các đối số ở đây.
+    }); // Gắn hàm xử lý với sự kiện DOM được chỉ định.
+    const logout = () => {
+      Auth.logout(); // Kết thúc phiên đăng nhập.
+      location.hash = '#/'; // Cập nhật location.hash bằng giá trị bên phải.
+      $('#loginError').textContent = ''; // Cập nhật .textContent bằng giá trị bên phải.
+      route(); // Gọi route với các đối số ở đây.
+    };
+    $('#logoutBtn').addEventListener('click', logout); // Gắn hàm xử lý với sự kiện DOM được chỉ định.
+    window.addEventListener('hashchange', route); // Gắn hàm xử lý với sự kiện DOM được chỉ định.
+    route(); // Gọi route với các đối số ở đây.
+  } // Gắn sự kiện và chuẩn bị màn hình.
+  document.addEventListener('DOMContentLoaded', init); // Gắn hàm xử lý với sự kiện DOM được chỉ định.
+  return { route }; // Trả kết quả cho nơi gọi và kết thúc lần chạy hàm.
+})(); // Khai báo App và gán giá trị bên phải để dùng trong phần xử lý tiếp theo.

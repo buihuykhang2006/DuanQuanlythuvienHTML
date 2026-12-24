@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thư Viện Online – Đọc sách trực tuyến</title>
+  <title>Quản lý thư viện</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/reader.css">
+  <link rel="stylesheet" href="css/management.css">
 </head>
 <body>
 
 <div id="toasts" aria-live="polite"></div>
 
-<!-- Hộp thoại xác nhận dùng chung (ui.js) -->
+<!-- Hộp thoại xác nhận dùng chung -->
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="modal-box">
     <h3 id="modalTitle">Xác nhận</h3>
@@ -24,43 +24,42 @@
   </div>
 </div>
 
-<!-- ================= THANH MENU CHUNG (thay đổi theo người đăng nhập) ================= -->
-<header class="p-header">
-  <a class="p-brand" id="pBrand" href="#/">📚 <span>Thư Viện <b>Online</b></span></a>
-  <nav class="p-nav" id="pNav"></nav>
-  <div class="p-user" id="pUser"></div>
-</header>
-
-<!-- ================= KHU ĐỌC SÁCH (khách / người đọc) ================= -->
-<main id="pMain" class="app-main"></main>
+<section id="loginPage" class="login-page">
+  <div class="login-panel">
+    <div class="login-icon" aria-hidden="true">📚</div>
+    <p class="login-eyebrow">HỆ THỐNG THƯ VIỆN</p>
+    <h1>Đăng nhập quản lý</h1>
+    <p class="muted">Dành cho nhân viên thư viện.</p>
+    <form id="formLogin">
+      <label class="field"><span>Tài khoản</span><input id="lgTk" autocomplete="username" required placeholder="Nhập tài khoản"></label>
+      <label class="field"><span>Mật khẩu</span><input id="lgMk" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu"></label>
+      <p id="loginError" class="login-error" role="alert"></p>
+      <button class="btn primary block" type="submit">Đăng nhập</button>
+    </form> <!-- App nhận sự kiện submit của biểu mẫu. -->
+    <p class="hint">Tài khoản mẫu: admin / 123</p>
+  </div>
+</section> <!-- Khu đăng nhập nhận tài khoản và mật khẩu từ formLogin. -->
+<header id="staffHeader" class="p-header hidden">
+  <a class="p-brand" href="#/quanly"><span>📚 Quản lý <b>thư viện</b></span></a>
+  <nav class="p-nav" id="staffNav" aria-label="Menu quản lý"></nav>
+  <div class="p-user"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Chuyển chế độ sáng tối"></button><span id="staffName" class="p-hello"></span><button class="btn danger" id="logoutBtn" type="button">Đăng xuất</button></div>
+</header> <!-- Thanh điều hướng, chế độ màu và đăng xuất. -->
 
 <!-- ================= KHU QUẢN LÝ (chỉ thủ thư) ================= -->
 <main id="staffMain" class="app-main hidden">
 
-  <!-- ---------- TỔNG QUAN ---------- -->
-  <section id="page-menu" class="page">
-    <div class="hero slim">
-      <h1>Xin chào, <span id="ovName"></span> 👋</h1>
-      <p>Khu vực quản lý thư viện · <b id="ovRole"></b></p>
-    </div>
-    <div class="wrap">
-      <div class="stat-grid">
-        <div class="stat"><small>Đầu sách</small><b id="ovSach">0</b><span>trong thư viện</span></div>
-        <div class="stat"><small>Đọc giả</small><b id="ovDocGia">0</b><span>đã đăng ký</span></div>
-        <div class="stat"><small>Đang mượn</small><b id="ovDangMuon">0</b><span>phiếu chưa trả</span></div>
-        <div class="stat danger"><small>Quá hạn</small><b id="ovQuaHan">0</b><span>phiếu mượn</span></div>
-      </div>
-      <h2 class="sec-title">Chức năng</h2>
+  <section id="page-menu" class="page hidden">
+    <div class="wrap management-menu">
+      <div class="menu-intro"><p class="login-eyebrow">THƯ VIỆN</p><h1>Menu quản lý</h1><p class="muted">Chọn chức năng bạn muốn sử dụng.</p></div>
       <div class="menu-grid">
+        <a class="menu-card" href="#/quanly/sach"><span>📚</span><b>Quản lý sách</b></a>
         <a class="menu-card" href="#/quanly/docgia"><span>👥</span><b>Quản lý đọc giả</b></a>
-        <a class="menu-card" href="#/quanly/sach"><span>📖</span><b>Quản lý sách</b></a>
         <a class="menu-card" href="#/quanly/theloai"><span>🏷️</span><b>Quản lý thể loại</b></a>
-        <a class="menu-card" href="#/quanly/muontra"><span>🔄</span><b>Quản lý mượn trả</b></a>
+        <a class="menu-card" href="#/quanly/muontra"><span>🔄</span><b>Mượn và trả sách</b></a>
         <a class="menu-card" href="#/quanly/thongke"><span>📊</span><b>Thống kê</b></a>
-        <a class="menu-card" href="#/quanly/caidat"><span>⚙️</span><b>Cài đặt</b></a>
       </div>
     </div>
-  </section>
+  </section> <!-- Menu dẫn tới các chức năng quản lý. -->
 
   <!-- ---------- ĐỌC GIẢ (frmQuanLyDocGia) ---------- -->
   <section id="page-docgia" class="page hidden"><div class="wrap">
@@ -98,7 +97,7 @@
         </table>
       </div>
     </div>
-  </div></section>
+  </div></section> <!-- Biểu mẫu và bảng hồ sơ đọc giả. -->
 
   <!-- ---------- SÁCH (frmQuanLySach) ---------- -->
   <section id="page-sach" class="page hidden"><div class="wrap">
@@ -112,7 +111,7 @@
         <label class="field"><span>Năm xuất bản</span><input id="sNam" type="number" min="1000" max="2100"></label>
         <label class="field"><span>Số lượng</span><input id="sSl" type="number" min="0"></label>
         <label class="field"><span>Thể loại</span><select id="sTl"></select></label>
-        <label class="field wide"><span>Mô tả ngắn (người đọc sẽ thấy ở trang chi tiết sách)</span><textarea id="sMoTa" rows="2"></textarea></label>
+        <label class="field wide"><span>Mô tả ngắn</span><textarea id="sMoTa" rows="2"></textarea></label>
       </div>
       <div class="actions">
         <button class="btn primary" id="sThem">Thêm</button>
@@ -136,7 +135,7 @@
         </table>
       </div>
     </div>
-  </div></section>
+  </div></section> <!-- Biểu mẫu và bảng danh mục sách. -->
 
   <!-- ---------- THỂ LOẠI (frmQuanLyTheLoai) ---------- -->
   <section id="page-theloai" class="page hidden"><div class="wrap">
@@ -166,11 +165,11 @@
         </table>
       </div>
     </div>
-  </div></section>
+  </div></section> <!-- Biểu mẫu và bảng thể loại. -->
 
   <!-- ---------- MƯỢN TRẢ (frmMuonTra) ---------- -->
   <section id="page-muontra" class="page hidden"><div class="wrap">
-    <h1 class="p-title">Quản Lý Mượn Trả</h1>
+    <h1 class="p-title">Quản Lý Mượn trả</h1>
     <div class="card">
       <h3>Thông tin phiếu mượn trả</h3>
       <div class="form-grid">
@@ -216,7 +215,7 @@
         </table>
       </div>
     </div>
-  </div></section>
+  </div></section> <!-- Biểu mẫu phiếu, bộ lọc và bảng mượn trả. -->
 
   <!-- ---------- THỐNG KÊ (frmThongKe) ---------- -->
   <section id="page-thongke" class="page hidden"><div class="wrap">
@@ -227,19 +226,6 @@
       <div class="stat"><small>Đang mượn</small><b id="tkDangMuon">0</b><span>phiếu mượn</span></div>
       <div class="stat danger"><small>Quá hạn</small><b id="tkQuaHan">0</b><span>phiếu mượn</span></div>
       <div class="stat"><small>Nhân viên</small><b id="tkNhanVien">0</b><span>nhân viên</span></div>
-      <div class="stat online"><small>Người đọc online</small><b id="tkNguoiDoc">0</b><span>tài khoản</span></div>
-      <div class="stat online"><small>Lượt đọc online</small><b id="tkLuotDoc">0</b><span>lượt đọc</span></div>
-    </div>
-    <div class="card">
-      <div class="toolbar">
-        <h3>📈 Sách được đọc online nhiều nhất</h3>
-        <select id="tkTopKy" class="inline-select">
-          <option value="0">Mọi thời gian</option>
-          <option value="7">7 ngày qua</option>
-          <option value="30">30 ngày qua</option>
-        </select>
-      </div>
-      <div id="tkTop"></div>
     </div>
     <div class="card">
       <div class="toolbar">
@@ -248,7 +234,7 @@
       </div>
       <div class="filters">
         <label class="field"><span>Loại thống kê</span>
-          <select id="tkLoai"><option>Tất cả</option><option>Sách</option><option>Đọc giả</option><option>Mượn trả</option><option>Doanh thu</option></select>
+          <select id="tkLoai"><option>Tất cả</option><option>Sách</option><option>Đọc giả</option><option>Mượn trả</option></select>
         </label>
         <label class="field"><span>Tên đối tượng</span><input id="tkTim" placeholder="Nhập tên..."></label>
         <label class="field"><span>Từ ngày</span><input id="tkTu" type="date"></label>
@@ -262,76 +248,10 @@
         </table>
       </div>
     </div>
-  </div></section>
-
-  <!-- ---------- CÀI ĐẶT (frmCaiDat) ---------- -->
-  <section id="page-caidat" class="page hidden"><div class="wrap">
-    <h1 class="p-title">Cài Đặt</h1>
-    <div class="card narrow">
-      <h3>Tài khoản</h3>
-      <p>Đang đăng nhập: <b id="cdTen"></b> (<span id="cdQuyen"></span>)</p>
-      <div class="actions">
-        <button class="btn danger" data-act="logout">Đăng xuất</button>
-      </div>
-    </div>
-    <div class="card narrow">
-      <h3>Dữ liệu</h3>
-      <p class="muted">Dữ liệu được lưu trong trình duyệt (localStorage). Bạn có thể đưa về dữ liệu mẫu ban đầu.</p>
-      <div class="actions">
-        <button class="btn" id="btnResetData">Khôi phục dữ liệu mẫu</button>
-      </div>
-    </div>
-  </div></section>
+  </div></section> <!-- Các thẻ tổng hợp và bảng thống kê. -->
 
 </main>
 
-<footer class="p-footer">
-  <span>© Thư Viện Online – Đọc sách trực tuyến &amp; mượn sách tại quầy</span>
-  <span class="muted">Một cổng đăng nhập chung cho thủ thư và người đọc</span>
-</footer>
-
-<!-- ============ ĐĂNG NHẬP / ĐĂNG KÝ (DUY NHẤT cho mọi tài khoản) ============ -->
-<div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Đăng nhập">
-  <div class="modal-box auth-box">
-    <button class="auth-close" id="authClose" type="button" aria-label="Đóng">✕</button>
-    <div class="auth-tabs">
-      <button type="button" data-tab="login" class="active">Đăng nhập</button>
-      <button type="button" data-tab="register">Đăng ký</button>
-    </div>
-    <p id="authNote" class="muted auth-note"></p>
-
-    <form id="formLogin" autocomplete="off">
-      <label class="field"><span>Tài khoản</span><input id="lgTk" placeholder="Nhập tài khoản"></label>
-      <label class="field"><span>Mật khẩu</span><input id="lgMk" type="password" placeholder="Nhập mật khẩu"></label>
-      <button class="btn primary block" type="submit">Đăng nhập</button>
-      <p class="hint">Thủ thư sẽ vào khu quản lý, người đọc sẽ vào khu đọc sách.<br>
-        Tài khoản mẫu — thủ thư: <b>admin</b> / <b>123</b> · người đọc: <b>nguoidoc</b> / <b>123456</b></p>
-    </form>
-
-    <form id="formRegister" class="hidden" autocomplete="off">
-      <p class="muted auth-sub">Đăng ký tài khoản người đọc để đọc sách online, thích và theo dõi sách.</p>
-      <label class="field"><span>Họ tên</span><input id="rgTen" placeholder="Nguyễn Văn A"></label>
-      <label class="field"><span>Tài khoản</span><input id="rgTk" placeholder="3–30 ký tự, không dấu"></label>
-      <label class="field"><span>Mật khẩu</span><input id="rgMk" type="password" placeholder="Tối thiểu 6 ký tự"></label>
-      <label class="field"><span>Nhập lại mật khẩu</span><input id="rgMk2" type="password" placeholder="Nhập lại mật khẩu"></label>
-      <button class="btn primary block" type="submit">Tạo tài khoản</button>
-    </form>
-  </div>
-</div>
-
-<script src="js/hash.js"></script>
-<script src="js/db.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/sort.js"></script>
-<script src="js/library.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/docgia.js"></script>
-<script src="js/sach.js"></script>
-<script src="js/theloai.js"></script>
-<script src="js/muontra.js"></script>
-<script src="js/thongke.js"></script>
-<script src="js/staff.js"></script>
-<script src="js/portal.js"></script>
-<script src="js/app.js"></script>
+<script type="module" src="js/app.js"></script> <!-- Nạp điểm vào ứng dụng. -->
 </body>
 </html>
