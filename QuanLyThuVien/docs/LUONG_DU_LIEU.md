@@ -1,125 +1,86 @@
 # Luồng nối dữ liệu
 
-Ghi chú trên mỗi sơ đồ dẫn đến tệp và dòng mã tương ứng.
+Mỗi mục ghi tệp xử lý và vị trí HTML. Bấm liên kết dòng để mở vị trí trong index.html, hoặc tìm nhanh bằng Ctrl + F theo tên id.
 
 ## Đăng nhập
 
-*Tệp* [index.html:34](../index.html#L34) · [ung-dung.js:71](../js/ung-dung.js#L71) · [DichVuDangNhap.js:19](../js/services/DichVuDangNhap.js#L19)
+*Vị trí HTML* [`formLogin` · dòng 34](../index.html#L34)
 
-`formLogin → Auth.dangNhap() → phiên → App.route() → Staff.show()`
+*Tệp* [index.html](../index.html) · [js/app.js](../js/app.js) · [js/dang-nhap/auth.js](../js/dang-nhap/auth.js) · [js/du-lieu/db.js](../js/du-lieu/db.js)
 
-## Menu và thanh điều hướng
+formLogin → app.js → auth.js → db.js → Menu
 
-*Tệp* [ung-dung.js:41](../js/ung-dung.js#L41) · [DieuKhienThuVien.js:20](../js/controllers/DieuKhienThuVien.js#L20) · [index.html:46](../index.html#L46)
+## Menu
 
-`location.hash → App.route() → staffNav và currentPageLabel → Staff.show()`
+*Vị trí HTML* [`staffNav` · dòng 46](../index.html#L46) · [`dashboardContent` · dòng 55](../index.html#L55)
 
-## Tổng quan
+*Tệp* [js/app.js](../js/app.js) · [js/quan-ly/dieu-huong.js](../js/quan-ly/dieu-huong.js) · [js/quan-ly/tong-quan.js](../js/quan-ly/tong-quan.js)
 
-*Tệp* [CoSoDuLieu.js:188](../js/core/CoSoDuLieu.js#L188) · [DichVuThongKe.js:34](../js/services/DichVuThongKe.js#L34) · [HienThiTongQuan.js:21](../js/views/HienThiTongQuan.js#L21) · [index.html:55](../index.html#L55)
+Thanh menu → app.js → dieu-huong.js → trang chức năng hoặc tổng quan
 
-`DB.data → statisticsService.summary() → renderDashboard() → dashboardContent`
+## Sách
 
-## Số bản sách
+*Vị trí HTML* [`page-sach` · dòng 96](../index.html#L96) · [`sMa` · dòng 101](../index.html#L101) · [`sThem` · dòng 110](../index.html#L110) · [`sBody` · dòng 127](../index.html#L127)
 
-*Tệp* [DichVuThongKe.js:37](../js/services/DichVuThongKe.js#L37) · [HienThiTongQuan.js:27](../js/views/HienThiTongQuan.js#L27)
+*Tệp* [index.html](../index.html) · [js/quan-ly/sach.js](../js/quan-ly/sach.js) · [js/du-lieu/db.js](../js/du-lieu/db.js) · [js/giao-dien/giao-dien.js](../js/giao-dien/giao-dien.js)
 
-`DB.data.sach → cộng sl trong summary() → s.available → thẻ Bản còn kho`
-
-## Biểu đồ và phiếu gần đây
-
-*Tệp* [HienThiTongQuan.js:37](../js/views/HienThiTongQuan.js#L37) · [HienThiTongQuan.js:46](../js/views/HienThiTongQuan.js#L46) · [index.html:55](../index.html#L55)
-
-`DB.data.phieuMuon → đếm theo tháng / sắp theo ngày → renderDashboard() → dashboardContent`
-
-## Danh sách sách
-
-*Tệp* [DieuKhienSach.js:149](../js/controllers/DieuKhienSach.js#L149) · [HienThiSapXep.js:74](../js/views/HienThiSapXep.js#L74) · [HienThiQuanLy.js:3](../js/views/HienThiQuanLy.js#L3) · [GiaoDienChung.js:47](../js/views/GiaoDienChung.js#L47) · [index.html:129](../index.html#L129)
-
-`DB.data.sach → Sach.render() → SortUI.sort() → AdminView.books() → UI.fillTable() → sBody`
-
-## Thêm và sửa sách
-
-*Tệp* [DieuKhienSach.js:106](../js/controllers/DieuKhienSach.js#L106) · [DieuKhienSach.js:123](../js/controllers/DieuKhienSach.js#L123) · [DichVuSach.js:5](../js/services/DichVuSach.js#L5) · [CoSoDuLieu.js:147](../js/core/CoSoDuLieu.js#L147)
-
-`Biểu mẫu → Sach.them() / Sach.sua() → bookService.add() / update() → DB.save() → Sach.render()`
+Ô nhập hoặc dòng sách → sach.js → db.js → lưu → giao-dien.js vẽ bảng
 
 ## Đọc giả
 
-*Tệp* [DieuKhienDocGia.js:118](../js/controllers/DieuKhienDocGia.js#L118) · [DieuKhienDocGia.js:86](../js/controllers/DieuKhienDocGia.js#L86) · [DichVuDocGia.js:5](../js/services/DichVuDocGia.js#L5) · [HienThiQuanLy.js:10](../js/views/HienThiQuanLy.js#L10)
+*Vị trí HTML* [`page-docgia` · dòng 58](../index.html#L58) · [`dgMa` · dòng 63](../index.html#L63) · [`dgThem` · dòng 69](../index.html#L69) · [`dgBody` · dòng 89](../index.html#L89)
 
-`Biểu mẫu → DocGia → readerService → DB.save() → AdminView.readers() → dgBody`
+*Tệp* [index.html](../index.html) · [js/quan-ly/doc-gia.js](../js/quan-ly/doc-gia.js) · [js/du-lieu/db.js](../js/du-lieu/db.js)
+
+Biểu mẫu → doc-gia.js → db.js → hiển thị bảng
 
 ## Thể loại
 
-*Tệp* [DieuKhienTheLoai.js:90](../js/controllers/DieuKhienTheLoai.js#L90) · [DieuKhienTheLoai.js:64](../js/controllers/DieuKhienTheLoai.js#L64) · [DichVuTheLoai.js:5](../js/services/DichVuTheLoai.js#L5) · [HienThiQuanLy.js:16](../js/views/HienThiQuanLy.js#L16)
+*Vị trí HTML* [`page-theloai` · dòng 134](../index.html#L134) · [`tlMa` · dòng 139](../index.html#L139) · [`tlThem` · dòng 143](../index.html#L143) · [`tlBody` · dòng 157](../index.html#L157)
 
-`Biểu mẫu → TheLoai → categoryService → DB.save() → AdminView.categories() → tlBody`
+*Tệp* [js/quan-ly/the-loai.js](../js/quan-ly/the-loai.js) · [js/du-lieu/db.js](../js/du-lieu/db.js)
 
-## Mượn sách
+Biểu mẫu → the-loai.js → db.js → hiển thị bảng
 
-*Tệp* [DieuKhienMuonTra.js:141](../js/controllers/DieuKhienMuonTra.js#L141) · [DichVuMuonTra.js:7](../js/services/DichVuMuonTra.js#L7) · [CoSoDuLieu.js:147](../js/core/CoSoDuLieu.js#L147) · [HienThiQuanLy.js:23](../js/views/HienThiQuanLy.js#L23)
+## Mượn trả
 
-`MuonTra → borrowService.add() → cập nhật tồn và phiếu → DB.save() → bảng phiếu`
+*Vị trí HTML* [`page-muontra` · dòng 164](../index.html#L164) · [`mpMa` · dòng 169](../index.html#L169) · [`mpThem` · dòng 185](../index.html#L185) · [`mpBody` · dòng 207](../index.html#L207)
 
-## Trả sách
+*Tệp* [js/quan-ly/muon-tra.js](../js/quan-ly/muon-tra.js) · [js/du-lieu/db.js](../js/du-lieu/db.js)
 
-*Tệp* [DieuKhienMuonTra.js:155](../js/controllers/DieuKhienMuonTra.js#L155) · [DichVuMuonTra.js:15](../js/services/DichVuMuonTra.js#L15) · [CoSoDuLieu.js:147](../js/core/CoSoDuLieu.js#L147) · [DieuKhienMuonTra.js:192](../js/controllers/DieuKhienMuonTra.js#L192)
-
-`MuonTra → borrowService.update() → cập nhật tồn và phiếu → DB.save() → bảng phiếu`
+Phiếu mượn → muon-tra.js → db.js cập nhật phiếu và tồn
 
 ## Thống kê
 
-*Tệp* [DichVuThongKe.js:34](../js/services/DichVuThongKe.js#L34) · [DichVuThongKe.js:6](../js/services/DichVuThongKe.js#L6) · [DieuKhienThongKe.js:28](../js/controllers/DieuKhienThongKe.js#L28) · [DieuKhienThongKe.js:24](../js/controllers/DieuKhienThongKe.js#L24) · [index.html:247](../index.html#L247)
+*Vị trí HTML* [`page-thongke` · dòng 214](../index.html#L214) · [`tkLoai` · dòng 233](../index.html#L233) · [`tkLoc` · dòng 238](../index.html#L238) · [`tkBody` · dòng 243](../index.html#L243)
 
-`DB.data → statisticsService.summary() / rows() → ThongKe.render() / renderBang() → thẻ và tkBody`
+*Tệp* [js/quan-ly/thong-ke.js](../js/quan-ly/thong-ke.js) · [js/du-lieu/db.js](../js/du-lieu/db.js) · [js/quan-ly/tong-quan.js](../js/quan-ly/tong-quan.js)
 
-## Phân trang
+db.js → thong-ke.js → bảng hoặc tổng quan
 
-*Tệp* [GiaoDienChung.js:47](../js/views/GiaoDienChung.js#L47) · [GiaoDienChung.js:68](../js/views/GiaoDienChung.js#L68)
+## Sắp xếp và phân trang
 
-`Danh sách đã lọc và sắp xếp → UI.fillTable() → draw(page) → tbody`
+*Vị trí HTML* [`sSort` · dòng 120](../index.html#L120) · [`sTable` · dòng 125](../index.html#L125) · [`sBody` · dòng 127](../index.html#L127)
 
-## Sáng và tối
+*Tệp* [js/giao-dien/sap-xep.js](../js/giao-dien/sap-xep.js) · [js/giao-dien/giao-dien.js](../js/giao-dien/giao-dien.js)
 
-*Tệp* [GiaoDienSangToi.js:25](../js/utils/GiaoDienSangToi.js#L25) · [GiaoDienSangToi.js:13](../js/utils/GiaoDienSangToi.js#L13) · [quan-ly.css:134](../css/quan-ly.css#L134)
+Tiêu đề cột → sap-xep.js → giao-dien.js vẽ bảng
 
-`themeToggle → Theme → data-theme trên html → CSS đổi màu`
+## Sáng tối
 
-## Lưu và đồng bộ
+*Vị trí HTML* [`themeToggle` · dòng 47](../index.html#L47)
 
-*Tệp* [CoSoDuLieu.js:135](../js/core/CoSoDuLieu.js#L135) · [CoSoDuLieu.js:121](../js/core/CoSoDuLieu.js#L121) · [CoSoDuLieu.js:197](../js/core/CoSoDuLieu.js#L197) · [ung-dung.js:70](../js/ung-dung.js#L70) · [DieuKhienThuVien.js:32](../js/controllers/DieuKhienThuVien.js#L32)
+*Tệp* [js/giao-dien/sang-toi.js](../js/giao-dien/sang-toi.js) · [css/style.css](../css/style.css) · [css/theme.css](../css/theme.css)
 
-`DB.save() → persist() → bộ nhớ trình duyệt; tab khác đổi dữ liệu → dongBo() → DB.onSync → Staff.refresh()`
+Nút sáng tối → sang-toi.js → CSS đổi màu
 
+## Vị trí giao diện và chú thích
 
-## Các luồng bổ sung
+- [index.html](../index.html) chứa biểu mẫu, bảng và các vùng trang. Chú thích HTML chỉ vị trí từng khối.
+- [style.css](../css/style.css) chứa kiểu hiển thị chung. [theme.css](../css/theme.css) chứa bố cục quản lý và màu sáng tối.
+- [giao-dien.js](../js/giao-dien/giao-dien.js) vẽ bảng, thông báo và phân trang. [sap-xep.js](../js/giao-dien/sap-xep.js) xử lý thứ tự. [sang-toi.js](../js/giao-dien/sang-toi.js) đổi chế độ màu.
+- Các tệp trong [quan-ly](../js/quan-ly/) đọc biểu mẫu, gọi dữ liệu và hiển thị kết quả. Chú thích cạnh dòng hoặc cuối khối giải thích thao tác tương ứng.
 
-### Số liệu sách và phiếu
+## Luồng hiển thị chung
 
-*Tệp* [DichVuThongKe.js:34](../js/services/DichVuThongKe.js#L34) · [HienThiTongQuan.js:26](../js/views/HienThiTongQuan.js#L26)
-
-`DB.data → summary() → đầu sách / bản còn kho / phiếu chưa trả / quá hạn → thẻ thống kê`
-
-### Xuất báo cáo CSV
-
-*Tệp* [DieuKhienThongKe.js:44](../js/controllers/DieuKhienThongKe.js#L44) · [DichVuThongKe.js:34](../js/services/DichVuThongKe.js#L34)
-
-`Bộ lọc → rows() → csv() → tải tệp CSV`
-
-### Trạng thái chọn dòng
-
-*Tệp* [DieuKhienSach.js:25](../js/controllers/DieuKhienSach.js#L25) · [GiaoDienChung.js:50](../js/views/GiaoDienChung.js#L50)
-
-`Chọn dòng bằng chuột hoặc bàn phím → chon() → cập nhật nút Sửa / Xóa`
-
-
-
-
-## Biểu mẫu quản lý
-
-*Tệp* [index.html](../index.html) · [Sách](../js/controllers/DieuKhienSach.js) · [Đọc giả](../js/controllers/DieuKhienDocGia.js) · [Thể loại](../js/controllers/DieuKhienTheLoai.js) · [Mượn trả](../js/controllers/DieuKhienMuonTra.js)
-
-Biểu mẫu luôn hiển thị. Nhập dữ liệu → Thêm → dịch vụ lưu → render() cập nhật bảng.
-
-Chọn dòng → chon() → điền biểu mẫu → Sửa hoặc Xóa.
+index.html → app.js → dieu-huong.js → tệp chức năng trong quan-ly → db.js → giao-dien.js → bảng trên trang

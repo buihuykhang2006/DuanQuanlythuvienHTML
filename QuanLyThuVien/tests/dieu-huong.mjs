@@ -29,7 +29,7 @@ globalThis.sessionStorage = new Store();
 globalThis.document = {body:new Element(),createElement:()=>new Element(),documentElement:{dataset:{}},querySelector:get,querySelectorAll:()=>[],addEventListener:(k,f)=>events[k]=f};
 globalThis.window = {addEventListener(){},scrollTo(){}};
 globalThis.location = {hash:'#/quanly/sach'};
-const { App } = await import('../js/ung-dung.js');
+const { App } = await import('../js/app.js');
 events.DOMContentLoaded();
 assert.equal(document.documentElement.dataset.theme,'light');
 get('#themeToggle').click();

@@ -1,0 +1,197 @@
+
+/* Biến màu và kích thước dùng chung cho toàn bộ giao diện. */
+:root {
+  --bg:#f3f6fb; --card:#fff; --text:#23334b; --muted:#5e7088; --line:#dce5f0;
+  --primary:#245dc1; --primary-2:#3674dd; --primary-soft:#e7efff; --navy:#17335d;
+  --radius:16px; --shadow:0 3px 12px #183b6810; --sidebar:246px;
+}
+/* Sidebar cố định bên trái, cuộn được khi chiều cao màn hình thấp. */
+#staffHeader {
+  position:fixed; inset:0 auto 0 0; width:var(--sidebar); height:100dvh; min-height:0;
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+  flex-wrap:nowrap; gap:0; padding:27px 16px 18px; background:#142f57; color:#fff;
+  border:0; box-shadow:none; z-index:60; overflow-y:auto;
+}
+/* Tên và biểu tượng thư viện ở đầu sidebar. */
+#staffHeader .p-brand { color:#fff; white-space:normal; gap:10px; padding:0 5px 25px; border-bottom:1px solid #ffffff26; font-size:19px; }
+.brand-mark { display:grid; place-items:center; width:39px; height:39px; flex:none; border-radius:12px; background:#376ac0; color:white; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+.brand-mark svg { width:23px; height:23px; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+.brand-copy { display:flex; flex-direction:column; line-height:1.25; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+.brand-copy small { color:#bdd1ee; font-size:11px; font-weight:500; letter-spacing:.06em; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+/* Nhãn phân nhóm điều hướng. */
+.nav-caption { margin:25px 12px 10px; color:#b1c7e5; text-transform:uppercase; font-size:11px; font-weight:700; letter-spacing:.12em; }
+/* Xếp các liên kết chức năng theo chiều dọc. */
+#staffNav { display:flex; flex:0 0 auto; flex-direction:column; align-items:stretch; gap:5px; }
+/* Kiểu liên kết và biểu tượng của từng mục. */
+#staffNav > a { display:flex; align-items:center; gap:12px; padding:12px 13px; color:#d4e1f4; border-radius:10px; font-weight:550; }
+#staffNav > a svg { width:19px; height:19px; flex:none; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+#staffNav > a:hover { background:#ffffff17; color:white; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+/* Tô sáng trang đang chọn. */
+#staffNav > a.active { background:#315d9e; color:#fff; box-shadow:inset 3px 0 #8eb6ff; }
+/* Đặt tên nhân viên và các nút ở cuối sidebar. */
+#staffHeader .p-user { margin-top:auto; padding:18px 4px 0; border-top:1px solid #ffffff26; display:flex; flex-wrap:wrap; gap:10px; }
+#staffName { width:100%; max-width:none; color:#fff; padding:3px 0; font-weight:650; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+#staffHeader .theme-toggle, #logoutBtn { border:1px solid #ffffff45; background:#ffffff0d; color:#fff; border-radius:9px; padding:8px 11px; font-size:13px; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+#staffHeader .theme-toggle { display:flex; align-items:center; gap:6px; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+.theme-toggle svg { width:17px; height:17px; } /* Điều chỉnh màu theo chế độ giao diện. */
+#staffHeader .theme-toggle:hover, #logoutBtn:hover { background:#ffffff26; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+/* Chừa khoảng bên trái cho sidebar. */
+#staffMain { margin-left:var(--sidebar); min-width:0; }
+/* Thanh đường dẫn phía trên nội dung. */
+.workspace-bar { display:flex; align-items:center; gap:12px; min-height:65px; padding:12px clamp(18px,3vw,42px); background:var(--card); border-bottom:1px solid var(--line); }
+.workspace-bar .crumb { color:var(--muted); font-size:13px; } /* Bố trí tiêu đề và vùng nội dung trang. */
+.workspace-bar strong { color:var(--text); font-size:14px; } /* Bố trí tiêu đề và vùng nội dung trang. */
+#navToggle { display:none; } /* Bố trí tiêu đề và vùng nội dung trang. */
+/* Giới hạn chiều rộng và tạo khoảng cách cho nội dung. */
+.wrap { max-width:1500px; padding:30px clamp(18px,3vw,42px) 50px; }
+/* Phân cấp tiêu đề màn hình. */
+.p-title { margin:0 0 5px; color:var(--navy); font-size:clamp(25px,2.5vw,34px); letter-spacing:-.035em; }
+.page-description { margin:0 0 23px; color:var(--muted); line-height:1.55; } /* Bố trí tiêu đề và vùng nội dung trang. */
+/* Khung chung cho biểu mẫu và bảng. */
+.card { border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px; margin-bottom:18px; }
+.card h3, .toolbar h3 { color:var(--navy); font-size:18px; letter-spacing:-.015em; } /* Bố trí công cụ tìm kiếm và lọc. */
+/* Tự chia cột biểu mẫu theo chiều rộng. */
+.form-grid { grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:16px; }
+.field { gap:7px; } /* Định dạng ô nhập và thao tác biểu mẫu. */
+.field > span { color:var(--muted); font-size:13px; } /* Định dạng ô nhập và thao tác biểu mẫu. */
+/* Đồng bộ trường nhập liệu. */
+input, select, textarea { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:9px; padding:10px 12px; }
+input:focus, select:focus, textarea:focus { outline:2px solid var(--primary-2); outline-offset:1px; } /* Định dạng ô nhập và thao tác biểu mẫu. */
+input[readonly], input:disabled { background:var(--bg); color:var(--muted); } /* Định dạng ô nhập và thao tác biểu mẫu. */
+/* Kiểu nút và phản hồi khi rê chuột. */
+.btn { background:var(--card); border:1px solid var(--line); color:var(--text); border-radius:9px; font-weight:600; padding:9px 15px; transition:background .15s, border-color .15s; }
+.btn:hover { background:var(--primary-soft); border-color:var(--primary); } /* Định dạng nút và nhãn trạng thái. */
+.btn.primary { background:var(--primary); border-color:var(--primary); color:#fff; } /* Định dạng nút và nhãn trạng thái. */
+.btn.primary:hover { background:#194caa; } /* Định dạng nút và nhãn trạng thái. */
+.btn.danger { color:var(--danger); border-color:#e6a5a5; } /* Định dạng nút và nhãn trạng thái. */
+.btn:disabled { opacity:.45; cursor:not-allowed; } /* Định dạng nút và nhãn trạng thái. */
+.actions { gap:8px; padding-top:14px; border-top:1px solid var(--line); } /* Định dạng ô nhập và thao tác biểu mẫu. */
+.toolbar { align-items:center; } /* Bố trí công cụ tìm kiếm và lọc. */
+.tools, .filters { gap:10px; } /* Định dạng ô nhập và thao tác biểu mẫu. */
+.search { flex-wrap:wrap; } /* Bố trí công cụ tìm kiếm và lọc. */
+/* Cho phép cuộn ngang bảng rộng. */
+.table-wrap { max-height:none; border:1px solid var(--line); border-radius:11px; background:var(--card); }
+table.data { font-size:14px; } /* Định dạng bảng và điều khiển danh sách. */
+/* Phân biệt tiêu đề cột. */
+table.data th { background:var(--bg); color:var(--muted); font-size:12px; font-weight:700; padding:12px; }
+table.data td { padding:12px; border-bottom:1px solid var(--line); } /* Định dạng bảng và điều khiển danh sách. */
+table.data tbody tr:last-child td { border-bottom:0; } /* Định dạng bảng và điều khiển danh sách. */
+table.data tbody tr:hover { background:var(--primary-soft); } /* Định dạng bảng và điều khiển danh sách. */
+table.data tbody tr.selected { background:var(--primary-soft); } /* Định dạng ô nhập và thao tác biểu mẫu. */
+/* Điều khiển chuyển trang của bảng. */
+.table-pager { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding-top:12px; color:var(--muted); font-size:13px; }
+.table-pager button { padding:5px 10px; } /* Định dạng bảng và điều khiển danh sách. */
+.sort-ctl select { max-width:180px; } /* Định dạng ô nhập và thao tác biểu mẫu. */
+.badge { border-radius:20px; padding:4px 10px; } /* Định dạng nút và nhãn trạng thái. */
+/* Hộp thoại dùng màu của giao diện hiện tại. */
+.modal-box { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:16px; }
+.modal-box p { color:var(--muted); } /* Định dạng thông báo và hộp thoại. */
+.login-page { min-height:100dvh; display:grid; place-items:center; padding:24px; background:var(--bg); } /* Định dạng màn hình đăng nhập. */
+/* Chia màn hình đăng nhập thành hai vùng. */
+.login-shell { display:grid; grid-template-columns:1fr 1fr; max-width:950px; width:100%; overflow:hidden; border:1px solid var(--line); border-radius:24px; background:var(--card); box-shadow:0 16px 50px #17335d18; }
+/* Vùng minh họa thư viện. */
+.login-art { background:#173b71; color:#fff; padding:36px; display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+.login-art .art-label { color:#b8d2fa; font-size:12px; letter-spacing:.12em; font-weight:700; } /* Định dạng màn hình đăng nhập. */
+.login-art svg { width:100%; height:auto; max-height:250px; margin:15px 0; } /* Định dạng màn hình đăng nhập. */
+.login-art h2 { font-size:29px; letter-spacing:-.03em; } /* Định dạng màn hình đăng nhập. */
+.login-art p { color:#d4e4fb; line-height:1.5; margin-bottom:0; } /* Định dạng màn hình đăng nhập. */
+/* Biểu mẫu đăng nhập. */
+.login-panel { width:100%; background:var(--card); padding:clamp(25px,4vw,52px); border:0; box-shadow:none; border-radius:0; align-self:center; }
+.login-panel h1, .menu-intro h1 { color:var(--navy); } /* Định dạng màn hình đăng nhập. */
+.login-panel form { gap:16px; } /* Định dạng màn hình đăng nhập. */
+.login-panel .hint { color:var(--muted); font-size:13px; margin:18px 0 0; } /* Định dạng màn hình đăng nhập. */
+.menu-intro { margin:0 0 22px; } /* Định dạng .menu-intro. */
+.menu-intro h1 { font-size:clamp(27px,3vw,38px); letter-spacing:-.04em; margin:0; } /* Định dạng .menu-intro h1. */
+.menu-intro p { margin:6px 0; } /* Định dạng .menu-intro p. */
+.login-eyebrow { color:var(--primary); } /* Định dạng màn hình đăng nhập. */
+/* Lưới thẻ thống kê tổng quan. */
+.dashboard-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr)); gap:14px; margin:0 0 20px; }
+/* Định dạng từng thẻ số liệu. */
+.dashboard-stat { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:17px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:6px; }
+.dashboard-stat .stat-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:var(--primary-soft); color:var(--primary); margin-bottom:4px; } /* Bố trí số liệu và biểu đồ tổng quan. */
+.stat-icon svg { width:19px; height:19px; } /* Bố trí số liệu và biểu đồ tổng quan. */
+.dashboard-stat span, .dashboard-stat small { color:var(--muted); font-size:13px; } /* Bố trí số liệu và biểu đồ tổng quan. */
+.dashboard-stat strong { font-size:30px; line-height:1.1; color:var(--navy); font-variant-numeric:tabular-nums; } /* Bố trí số liệu và biểu đồ tổng quan. */
+.dashboard-stat.alert .stat-icon { background:#fce5e5; color:#a72929; } /* Bố trí số liệu và biểu đồ tổng quan. */
+/* Chia khu vực biểu đồ và phiếu gần đây. */
+.dashboard-panels { display:grid; grid-template-columns:1.25fr 1fr; gap:16px; }
+.dashboard-panels .card { min-width:0; } /* Bố trí số liệu và biểu đồ tổng quan. */
+/* Bố trí các cột biểu đồ theo tháng. */
+.chart { display:flex; gap:10px; align-items:end; height:185px; margin:18px 0 5px; }
+.chart-col { flex:1; min-width:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:end; gap:5px; color:var(--muted); font-size:11px; } /* Bố trí số liệu và biểu đồ tổng quan. */
+.chart-track { height:135px; width:100%; display:flex; align-items:end; justify-content:center; border-bottom:1px solid var(--line); } /* Bố trí số liệu và biểu đồ tổng quan. */
+.chart-bar { width:65%; max-width:46px; background:var(--primary-2); border-radius:6px 6px 0 0; } /* Bố trí số liệu và biểu đồ tổng quan. */
+/* Danh sách phiếu gần đây. */
+.recent-list { list-style:none; padding:0; margin:8px 0 0; }
+.recent-list li { border-bottom:1px solid var(--line); padding:10px 0; display:flex; align-items:center; justify-content:space-between; gap:8px; } /* Bố trí số liệu và biểu đồ tổng quan. */
+.recent-list li:last-child { border:0; } /* Bố trí số liệu và biểu đồ tổng quan. */
+.recent-list small { display:block; color:var(--muted); } /* Bố trí số liệu và biểu đồ tổng quan. */
+/* Đổi bảng màu khi bật chế độ tối. */
+html[data-theme="dark"] {
+  color-scheme:dark; --bg:#101c2e; --card:#19283e; --text:#e1eafb; --muted:#a9bad1;
+  --line:#30435d; --primary:#3977dc; --primary-2:#6398ed; --primary-soft:#243e65; --navy:#e2edff;
+  --shadow:0 3px 12px #0002;
+}
+html[data-theme="dark"] table.data th { background:var(--bg); } /* Định dạng bảng và điều khiển danh sách. */
+html[data-theme="dark"] .btn.primary { color:#fff; } /* Định dạng nút và nhãn trạng thái. */
+html[data-theme="dark"] .badge { color-scheme:light; } /* Định dạng nút và nhãn trạng thái. */
+/* Thu hẹp sidebar và xếp lại các bảng tổng quan. */
+@media(max-width:1050px) {
+  :root { --sidebar:210px; }
+  .dashboard-panels { grid-template-columns:1fr; gap:0; }
+}
+/* Ẩn sidebar mặc định và thu gọn bố cục trên điện thoại. */
+@media(max-width:760px) {
+  #staffHeader { display:none; width:230px; box-shadow:8px 0 35px #0003; }
+  body.nav-open #staffHeader:not(.hidden) { display:flex; }
+  body.nav-open::after { content:""; position:fixed; inset:0; background:#07172b70; z-index:55; pointer-events:none; }
+  #staffMain { margin-left:0; }
+  #navToggle { display:inline-block; }
+  .wrap { padding:20px 14px 32px; }
+  .card { padding:15px; }
+  .login-shell { grid-template-columns:1fr; max-width:450px; }
+  .login-art { padding:18px 24px; }
+  .login-art svg, .login-art p { display:none; }
+  .login-art h2 { font-size:20px; margin-top:5px; }
+  .search, .search input { width:100%; }
+  .toolbar, .tools { width:100%; }
+}
+/* Giảm hiệu ứng khi hệ điều hành yêu cầu. */
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+}
+
+button:disabled { opacity:.5; cursor:not-allowed; } /* Định dạng nút và nhãn trạng thái. */
+
+/* Làm rõ dòng khi dùng bàn phím. */
+table.data tr:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
+
+/* Cân đối số cột để các thẻ không bị lẻ hàng trên máy tính. */
+.dashboard-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.stat-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } /* Bố trí số liệu và biểu đồ tổng quan. */
+.stat { border:1px solid var(--line); border-top:4px solid var(--primary-2); } /* Bố trí số liệu và biểu đồ tổng quan. */
+.stat.danger { border-top-color:var(--danger); } /* Bố trí số liệu và biểu đồ tổng quan. */
+.dashboard-stat { padding:20px; gap:8px; } /* Bố trí số liệu và biểu đồ tổng quan. */
+.dashboard-stat strong, .stat b { color:var(--navy); } /* Bố trí số liệu và biểu đồ tổng quan. */
+.stat.danger b { color:var(--danger); } /* Bố trí số liệu và biểu đồ tổng quan. */
+.chart-empty { min-height:150px; display:grid; place-items:center; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:10px; padding:15px; margin:16px 0 0; } /* Bố trí số liệu và biểu đồ tổng quan. */
+/* Làm rõ tiêu đề cột và trạng thái khi dùng bàn phím. */
+table.data th { font-size:13px; color:var(--text); }
+table.data td { padding:13px 12px; } /* Định dạng bảng và điều khiển danh sách. */
+table.data tr:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid var(--primary-2); outline-offset:2px; } /* Định dạng bảng và điều khiển danh sách. */
+/* Nhấn rõ thao tác đăng xuất trong thanh bên. */
+#staffHeader #logoutBtn { background:#fff; color:#a32632; border-color:#fff; font-weight:700; }
+#staffHeader #logoutBtn:hover { background:#ffe7e9; } /* Bố trí thanh điều hướng và thông tin nhân viên. */
+.login-icon { display:grid; place-items:center; width:46px; height:46px; background:var(--primary-soft); color:var(--primary); border-radius:13px; margin-bottom:16px; } /* Định dạng màn hình đăng nhập. */
+.login-icon svg { width:25px; height:25px; } /* Định dạng màn hình đăng nhập. */
+html[data-theme="dark"] { --primary:#83afff; --primary-2:#80aaff; } /* Điều chỉnh màu theo chế độ giao diện. */
+html[data-theme="dark"] .btn.primary { background:#2563c7; border-color:#2563c7; color:#fff; } /* Định dạng nút và nhãn trạng thái. */
+html[data-theme="dark"] .btn.primary:hover { background:#1d4fa7; } /* Định dạng nút và nhãn trạng thái. */
+html[data-theme="dark"] .stat.danger b { color:#ff9b9b; } /* Bố trí số liệu và biểu đồ tổng quan. */
+html[data-theme="dark"] .btn.danger { color:#ffabab; } /* Định dạng nút và nhãn trạng thái. */
+@media(max-width:1050px) { .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } } /* Điều chỉnh bố cục theo kích thước màn hình. */
+@media(max-width:760px) { /* Điều chỉnh bố cục theo kích thước màn hình. */
+  .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .dashboard-stat, .stat { padding:14px; }
+}
+@media(max-width:360px) { .dashboard-stats, .stat-grid { grid-template-columns:1fr; } } /* Điều chỉnh bố cục theo kích thước màn hình. */

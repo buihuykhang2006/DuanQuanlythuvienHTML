@@ -9,9 +9,9 @@ globalThis.localStorage = new Store(); // Tạo kho dữ liệu thử.
 globalThis.sessionStorage = new Store(); // Tạo kho phiên thử.
 globalThis.window = { addEventListener() {} }; // Mô phỏng sự kiện cửa sổ.
 globalThis.document = { addEventListener() {} }; // Mô phỏng tài liệu.
-const { DB } = await import('../js/core/CoSoDuLieu.js'); // Nạp kho dữ liệu.
-const { borrowService } = await import('../js/services/DichVuMuonTra.js'); // Nạp nghiệp vụ mượn trả.
-const { statisticsService } = await import('../js/services/DichVuThongKe.js'); // Nạp thống kê.
+const { DB } = await import('../js/du-lieu/db.js'); // Nạp kho dữ liệu.
+const { borrowService } = await import('../js/quan-ly/muon-tra.js'); // Nạp nghiệp vụ mượn trả.
+const { statisticsService } = await import('../js/quan-ly/thong-ke.js'); // Nạp thống kê.
 const day = offset => {
   const d = new Date(); d.setDate(d.getDate() + offset);
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');

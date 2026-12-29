@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản lý thư viện</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
-  <link rel="stylesheet" href="css/giao-dien.css">
-  <link rel="stylesheet" href="css/quan-ly.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 
@@ -59,13 +59,13 @@
     <h1 class="p-title">Quản Lý Đọc Giả</h1><p class="page-description">Quản lý hồ sơ và danh sách đọc giả.</p>
     <div class="card">
       <h3>Thông tin đọc giả</h3>
-      <div class="form-grid">
+      <div class="form-grid"> <!-- Các ô nhập dữ liệu cho biểu mẫu. -->
         <label class="field"><span>Mã đọc giả (tự động)</span><input id="dgMa" maxlength="10"></label>
         <label class="field"><span>Họ tên</span><input id="dgTen" maxlength="100"></label>
         <label class="field"><span>Số điện thoại</span><input id="dgSdt" maxlength="15"></label>
         <label class="field"><span>Ngày đăng ký</span><input id="dgNgay" type="date"></label>
       </div>
-      <div class="actions">
+      <div class="actions"> <!-- Các nút thao tác với biểu mẫu. -->
         <button class="btn primary" id="dgThem">Thêm</button>
         <button class="btn" id="dgSua">Sửa</button>
         <button class="btn danger" id="dgXoa">Xóa</button>
@@ -73,7 +73,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="toolbar">
+      <div class="toolbar"> <!-- Tiêu đề danh sách cùng bộ tìm kiếm và sắp xếp. -->
         <h3>Danh sách đọc giả</h3>
         <div class="tools">
           <div id="dgSort"></div>
@@ -83,7 +83,7 @@
           </div>
         </div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap"> <!-- Khung bảng hiển thị các bản ghi. -->
         <table class="data" id="dgTable">
           <thead><tr><th data-key="ma">Mã đọc giả</th><th data-key="ten">Họ tên</th><th data-key="sdt">Số điện thoại</th><th data-key="ngay">Ngày đăng ký</th></tr></thead>
           <tbody id="dgBody"></tbody>
@@ -97,7 +97,7 @@
     <h1 class="p-title">Quản Lý Sách</h1><p class="page-description">Quản lý thông tin và số lượng sách trong thư viện.</p>
     <div class="card">
       <h3>Thông tin sách</h3>
-      <div class="form-grid">
+      <div class="form-grid"> <!-- Các ô nhập dữ liệu cho biểu mẫu. -->
         <label class="field"><span>Mã sách (tự động)</span><input id="sMa" maxlength="10"></label>
         <label class="field"><span>Tên sách</span><input id="sTen" maxlength="200"></label>
         <label class="field"><span>Tác giả</span><input id="sTg" maxlength="100"></label>
@@ -106,7 +106,7 @@
         <label class="field"><span>Thể loại</span><select id="sTl"></select></label>
         <label class="field wide"><span>Mô tả ngắn</span><textarea id="sMoTa" rows="2"></textarea></label>
       </div>
-      <div class="actions">
+      <div class="actions"> <!-- Các nút thao tác với biểu mẫu. -->
         <button class="btn primary" id="sThem">Thêm</button>
         <button class="btn" id="sSua">Sửa</button>
         <button class="btn danger" id="sXoa">Xóa</button>
@@ -114,14 +114,14 @@
       </div>
     </div>
     <div class="card">
-      <div class="toolbar">
+      <div class="toolbar"> <!-- Tiêu đề danh sách cùng bộ tìm kiếm và sắp xếp. -->
         <h3>Danh sách sách <small class="muted" id="sTong"></small></h3>
         <div class="tools">
           <div id="sSort"></div>
           <div class="search"><input id="sTim" placeholder="Tìm theo mã, tên sách, tác giả..."></div>
         </div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap"> <!-- Khung bảng hiển thị các bản ghi. -->
         <table class="data" id="sTable">
           <thead><tr><th data-key="ma">Mã sách</th><th data-key="ten">Tên sách</th><th data-key="tacGia">Tác giả</th><th data-key="nam">Năm XB</th><th data-key="sl">Số lượng</th><th data-key="tl">Thể loại</th></tr></thead>
           <tbody id="sBody"></tbody>
@@ -135,11 +135,11 @@
     <h1 class="p-title">Quản Lý Thể Loại</h1><p class="page-description">Quản lý các nhóm thể loại sách.</p>
     <div class="card">
       <h3>Thông tin thể loại</h3>
-      <div class="form-grid">
+      <div class="form-grid"> <!-- Các ô nhập dữ liệu cho biểu mẫu. -->
         <label class="field"><span>Mã thể loại</span><input id="tlMa" maxlength="10"></label>
         <label class="field"><span>Tên thể loại</span><input id="tlTen" maxlength="100"></label>
       </div>
-      <div class="actions">
+      <div class="actions"> <!-- Các nút thao tác với biểu mẫu. -->
         <button class="btn primary" id="tlThem">Thêm</button>
         <button class="btn" id="tlSua">Sửa</button>
         <button class="btn danger" id="tlXoa">Xóa</button>
@@ -147,11 +147,11 @@
       </div>
     </div>
     <div class="card">
-      <div class="toolbar">
+      <div class="toolbar"> <!-- Tiêu đề danh sách cùng bộ tìm kiếm và sắp xếp. -->
         <h3>Danh sách thể loại</h3>
         <div class="tools"><div id="tlSort"></div></div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap"> <!-- Khung bảng hiển thị các bản ghi. -->
         <table class="data" id="tlTable">
           <thead><tr><th data-key="ma">Mã thể loại</th><th data-key="ten">Tên thể loại</th><th data-key="soSach">Số đầu sách</th></tr></thead>
           <tbody id="tlBody"></tbody>
@@ -165,7 +165,7 @@
     <h1 class="p-title">Quản Lý Mượn trả</h1><p class="page-description">Lập và theo dõi phiếu mượn trả sách.</p>
     <div class="card">
       <h3>Thông tin phiếu mượn trả</h3>
-      <div class="form-grid">
+      <div class="form-grid"> <!-- Các ô nhập dữ liệu cho biểu mẫu. -->
         <label class="field"><span>Mã phiếu</span><input id="mpMa" maxlength="10"></label>
         <label class="field"><span>Mã đọc giả</span><input id="mpDg" list="dlDocGia" maxlength="10"></label>
         <label class="field"><span>Mã nhân viên</span><input id="mpNv" list="dlNhanVien" maxlength="10"></label>
@@ -181,7 +181,7 @@
       <datalist id="dlDocGia"></datalist>
       <datalist id="dlNhanVien"></datalist>
       <datalist id="dlSach"></datalist>
-      <div class="actions">
+      <div class="actions"> <!-- Các nút thao tác với biểu mẫu. -->
         <button class="btn primary" id="mpThem">Thêm</button>
         <button class="btn" id="mpSua">Sửa</button>
         <button class="btn danger" id="mpXoa">Xoá</button>
@@ -190,18 +190,18 @@
       </div>
     </div>
     <div class="card">
-      <div class="toolbar">
+      <div class="toolbar"> <!-- Tiêu đề danh sách cùng bộ tìm kiếm và sắp xếp. -->
         <h3>Danh sách phiếu mượn trả</h3>
         <div class="tools"><div id="mpSort"></div></div>
       </div>
-      <div class="filters">
+      <div class="filters"> <!-- Điều kiện lọc danh sách phiếu. -->
         <label class="field"><span>Tìm kiếm</span><input id="mpTim" placeholder="Mã phiếu, mã ĐG, mã NV, trạng thái..."></label>
         <label class="field"><span>Từ ngày</span><input id="mpTu" type="date"></label>
         <label class="field"><span>Đến ngày</span><input id="mpDen" type="date"></label>
         <button class="btn" id="mpLoc">Lọc</button>
         <button class="btn ghost" id="mpBoLoc">Bỏ lọc</button>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap"> <!-- Khung bảng hiển thị các bản ghi. -->
         <table class="data" id="mpTable">
           <thead><tr><th data-key="ma">Mã phiếu</th><th data-key="dg">Mã ĐG</th><th data-key="nv">Mã NV</th><th data-key="sach">Mã sách</th><th data-key="ngayMuon">Ngày mượn</th><th data-key="han">Hạn trả</th><th data-key="ngayTra">Ngày trả TT</th><th data-key="tt">Trạng thái</th><th>Ghi chú</th></tr></thead>
           <tbody id="mpBody"></tbody>
@@ -224,11 +224,11 @@
       <div class="stat"><small>Nhân viên</small><b id="tkNhanVien">0</b><span>nhân viên</span></div>
     </div>
     <div class="card">
-      <div class="toolbar">
+      <div class="toolbar"> <!-- Tiêu đề danh sách cùng bộ tìm kiếm và sắp xếp. -->
         <h3>Thống kê chi tiết</h3>
         <div class="tools"><div id="tkSort"></div></div>
       </div>
-      <div class="filters">
+      <div class="filters"> <!-- Điều kiện lọc danh sách phiếu. -->
         <label class="field"><span>Loại thống kê</span>
           <select id="tkLoai"><option>Tất cả</option><option>Sách</option><option>Đọc giả</option><option>Mượn trả</option></select>
         </label>
@@ -237,7 +237,7 @@
         <label class="field"><span>Đến ngày</span><input id="tkDen" type="date"></label>
         <button class="btn" id="tkLoc">Lọc</button><button class="btn ghost" id="tkBoLoc">Bỏ lọc</button><button class="btn" id="tkCsv">Xuất CSV</button>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap"> <!-- Khung bảng hiển thị các bản ghi. -->
         <table class="data" id="tkTable">
           <thead><tr><th data-key="loai">Loại thống kê</th><th data-key="ten">Tên đối tượng</th><th data-key="giaTri">Giá trị</th><th data-key="ngay">Ngày</th></tr></thead>
           <tbody id="tkBody"></tbody>
@@ -248,6 +248,6 @@
 
 </main>
 
-<script type="module" src="js/ung-dung.js"></script> <!-- Nạp điểm vào ứng dụng. -->
+<script type="module" src="js/app.js"></script> <!-- Nạp điểm vào ứng dụng. -->
 </body>
 </html>

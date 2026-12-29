@@ -1,7 +1,7 @@
 /* =====================================================================
    HỆ THỐNG GIAO DIỆN CHUNG – dùng cho cả khu đọc sách và khu quản lý
    ===================================================================== */
-:root {
+:root { /* Khai báo màu và kích thước dùng chung. */
   --bg: #f6f8fc;
   --card: #ffffff;
   --text: #1c2733;
@@ -19,7 +19,7 @@
 } /* Định dạng :root */
 * { box-sizing: border-box; } /* Định dạng * */
 html { min-height: 100%; } /* Định dạng html */
-body {
+body { /* Định dạng body. */
   margin: 0;
   min-height: 100vh;
   display: flex;
@@ -63,7 +63,7 @@ a { color: var(--primary); } /* Định dạng a */
 .field { display: flex; flex-direction: column; gap: 5px; } /* định dạng ô nhập */
 .field > span { font-size: 13px; color: var(--muted); font-weight: 600; } /* định dạng ô nhập */
 .field.wide { grid-column: 1 / -1; } /* định dạng ô nhập */
-input, select, textarea {
+input, select, textarea { /* Định dạng ô nhập và thao tác biểu mẫu. */
   font: inherit;
   padding: 9px 11px;
   border: 1px solid #cbd5e1;
@@ -199,7 +199,7 @@ table.data td.empty { text-align: center; color: var(--muted); padding: 26px; } 
 .toast.warn { border-left-color: var(--warn); } /* Định dạng .toast.warn */
 .toast.error { border-left-color: var(--danger); } /* Định dạng .toast.error */
 .toast.out { opacity: 0; transform: translateX(20px); transition: .3s; } /* Định dạng .toast.out */
-@keyframes in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes in { from { opacity: 0; transform: translateY(-8px); } } /* Định dạng @keyframes in. */
 
 .modal { position: fixed; inset: 0; background: rgba(10, 25, 45, .5); display: grid; place-items: center; z-index: 200; padding: 16px; } /* Định dạng .modal */
 .modal-box { background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); } /* Định dạng .modal-box */
