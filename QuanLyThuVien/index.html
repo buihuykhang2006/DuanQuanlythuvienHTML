@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản lý thư viện</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/management.css">
+  <link rel="stylesheet" href="css/giao-dien.css">
+  <link rel="stylesheet" href="css/quan-ly.css">
 </head>
 <body>
 
@@ -25,8 +25,9 @@
 </div>
 
 <section id="loginPage" class="login-page">
-  <div class="login-panel">
-    <div class="login-icon" aria-hidden="true">📚</div>
+  <!-- Khung đăng nhập gồm minh họa thư viện và biểu mẫu. -->
+  <div class="login-shell"><aside class="login-art"><span class="art-label">THƯ VIỆN • QUẢN TRỊ</span><svg viewBox="0 0 340 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="170" cy="108" r="94" fill="#27528d"/><path d="M38 181h264v9H38z" fill="#80a9e9"/><path d="M57 75h26v106H57z" fill="#70a6ee"/><path d="M87 54h30v127H87z" fill="#f2bc67"/><path d="M121 66h25v115h-25z" fill="#87b4f2"/><path d="M151 84h21v97h-21z" fill="#ed937a"/><path d="m185 79 23-6 28 104-23 6z" fill="#7eaaf1"/><path d="M239 93h28v88h-28z" fill="#efbc75"/><path d="M61 91h18m12-19h22m12 13h17m14 15h13m75 7h19" stroke="#173b71" stroke-width="4" opacity=".55"/><path d="m42 37 3 8 8 3-8 3-3 8-3-8-8-3 8-3zM281 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#a9caff"/></svg><h2>Không gian quản lý thư viện</h2><p>Quản lý danh mục, đọc giả và các phiếu mượn trả trong một nơi.</p></aside><div class="login-panel">
+    <div class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13"/></svg></div>
     <p class="login-eyebrow">HỆ THỐNG THƯ VIỆN</p>
     <h1>Đăng nhập quản lý</h1>
     <p class="muted">Dành cho nhân viên thư viện.</p>
@@ -39,31 +40,23 @@
     <p class="hint">Tài khoản mẫu: admin / 123</p>
   </div>
 </section> <!-- Khu đăng nhập nhận tài khoản và mật khẩu từ formLogin. -->
+<!-- Sidebar chứa liên kết chức năng, chế độ màu và đăng xuất. -->
 <header id="staffHeader" class="p-header hidden">
-  <a class="p-brand" href="#/quanly"><span>📚 Quản lý <b>thư viện</b></span></a>
+  <a class="p-brand" href="#/quanly"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13"/></svg></span><span class="brand-copy">Thư viện<small>HỆ THỐNG QUẢN LÝ</small></span></a><p class="nav-caption">Không gian làm việc</p>
   <nav class="p-nav" id="staffNav" aria-label="Menu quản lý"></nav>
   <div class="p-user"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Chuyển chế độ sáng tối"></button><span id="staffName" class="p-hello"></span><button class="btn danger" id="logoutBtn" type="button">Đăng xuất</button></div>
 </header> <!-- Thanh điều hướng, chế độ màu và đăng xuất. -->
 
 <!-- ================= KHU QUẢN LÝ (chỉ thủ thư) ================= -->
-<main id="staffMain" class="app-main hidden">
+<main id="staffMain" class="app-main hidden"><!-- Thanh đường dẫn và nút mở menu trên màn hình nhỏ. -->
+<div class="workspace-bar"><button id="navToggle" class="btn" type="button" aria-expanded="false" aria-controls="staffHeader">☰ Menu</button><span class="crumb">Thư viện /</span><strong id="currentPageLabel">Menu</strong></div>
 
-  <section id="page-menu" class="page hidden">
-    <div class="wrap management-menu">
-      <div class="menu-intro"><p class="login-eyebrow">THƯ VIỆN</p><h1>Menu quản lý</h1><p class="muted">Chọn chức năng bạn muốn sử dụng.</p></div>
-      <div class="menu-grid">
-        <a class="menu-card" href="#/quanly/sach"><span>📚</span><b>Quản lý sách</b></a>
-        <a class="menu-card" href="#/quanly/docgia"><span>👥</span><b>Quản lý đọc giả</b></a>
-        <a class="menu-card" href="#/quanly/theloai"><span>🏷️</span><b>Quản lý thể loại</b></a>
-        <a class="menu-card" href="#/quanly/muontra"><span>🔄</span><b>Mượn và trả sách</b></a>
-        <a class="menu-card" href="#/quanly/thongke"><span>📊</span><b>Thống kê</b></a>
-      </div>
-    </div>
-  </section> <!-- Menu dẫn tới các chức năng quản lý. -->
+  <section id="page-menu" class="page hidden"><div class="wrap"><div class="menu-intro"><p class="login-eyebrow">KHÔNG GIAN LÀM VIỆC</p><h1>Tổng quan thư viện</h1><p class="muted">Theo dõi hoạt động của thư viện.</p></div><!-- DashboardView dựng số liệu và biểu đồ vào vùng này. -->
+<div id="dashboardContent"></div></div></section> <!-- Trang tổng quan thư viện. -->
 
   <!-- ---------- ĐỌC GIẢ (frmQuanLyDocGia) ---------- -->
   <section id="page-docgia" class="page hidden"><div class="wrap">
-    <h1 class="p-title">Quản Lý Đọc Giả</h1>
+    <h1 class="p-title">Quản Lý Đọc Giả</h1><p class="page-description">Quản lý hồ sơ và danh sách đọc giả.</p>
     <div class="card">
       <h3>Thông tin đọc giả</h3>
       <div class="form-grid">
@@ -101,7 +94,7 @@
 
   <!-- ---------- SÁCH (frmQuanLySach) ---------- -->
   <section id="page-sach" class="page hidden"><div class="wrap">
-    <h1 class="p-title">Quản Lý Sách</h1>
+    <h1 class="p-title">Quản Lý Sách</h1><p class="page-description">Quản lý thông tin và số lượng sách trong thư viện.</p>
     <div class="card">
       <h3>Thông tin sách</h3>
       <div class="form-grid">
@@ -139,7 +132,7 @@
 
   <!-- ---------- THỂ LOẠI (frmQuanLyTheLoai) ---------- -->
   <section id="page-theloai" class="page hidden"><div class="wrap">
-    <h1 class="p-title">Quản Lý Thể Loại</h1>
+    <h1 class="p-title">Quản Lý Thể Loại</h1><p class="page-description">Quản lý các nhóm thể loại sách.</p>
     <div class="card">
       <h3>Thông tin thể loại</h3>
       <div class="form-grid">
@@ -169,7 +162,7 @@
 
   <!-- ---------- MƯỢN TRẢ (frmMuonTra) ---------- -->
   <section id="page-muontra" class="page hidden"><div class="wrap">
-    <h1 class="p-title">Quản Lý Mượn trả</h1>
+    <h1 class="p-title">Quản Lý Mượn trả</h1><p class="page-description">Lập và theo dõi phiếu mượn trả sách.</p>
     <div class="card">
       <h3>Thông tin phiếu mượn trả</h3>
       <div class="form-grid">
@@ -219,9 +212,12 @@
 
   <!-- ---------- THỐNG KÊ (frmThongKe) ---------- -->
   <section id="page-thongke" class="page hidden"><div class="wrap">
-    <h1 class="p-title">Thống Kê</h1>
+    <h1 class="p-title">Thống Kê</h1><p class="page-description">Tra cứu và tổng hợp số liệu thư viện.</p>
     <div class="stat-grid">
-      <div class="stat"><small>Tổng số sách</small><b id="tkSach">0</b><span>quyển sách</span></div>
+      <div class="stat"><small>Đầu sách</small><b id="tkSach">0</b><span>đầu sách</span></div>
+      <div class="stat"><small>Bản còn kho</small><b id="tkKho">0</b><span>bản</span></div>
+      <div class="stat"><small>Bản đang mượn</small><b id="tkBanMuon">0</b><span>bản</span></div>
+      <div class="stat"><small>Tổng bản</small><b id="tkTongBan">0</b><span>bản</span></div>
       <div class="stat"><small>Tổng số đọc giả</small><b id="tkDocGia">0</b><span>đọc giả</span></div>
       <div class="stat"><small>Đang mượn</small><b id="tkDangMuon">0</b><span>phiếu mượn</span></div>
       <div class="stat danger"><small>Quá hạn</small><b id="tkQuaHan">0</b><span>phiếu mượn</span></div>
@@ -237,9 +233,9 @@
           <select id="tkLoai"><option>Tất cả</option><option>Sách</option><option>Đọc giả</option><option>Mượn trả</option></select>
         </label>
         <label class="field"><span>Tên đối tượng</span><input id="tkTim" placeholder="Nhập tên..."></label>
-        <label class="field"><span>Từ ngày</span><input id="tkTu" type="date"></label>
+        <label class="field"><span>Từ ngày của dòng</span><input id="tkTu" type="date"></label>
         <label class="field"><span>Đến ngày</span><input id="tkDen" type="date"></label>
-        <button class="btn" id="tkLoc">Lọc</button>
+        <button class="btn" id="tkLoc">Lọc</button><button class="btn ghost" id="tkBoLoc">Bỏ lọc</button><button class="btn" id="tkCsv">Xuất CSV</button>
       </div>
       <div class="table-wrap">
         <table class="data" id="tkTable">
@@ -252,6 +248,6 @@
 
 </main>
 
-<script type="module" src="js/app.js"></script> <!-- Nạp điểm vào ứng dụng. -->
+<script type="module" src="js/ung-dung.js"></script> <!-- Nạp điểm vào ứng dụng. -->
 </body>
 </html>
