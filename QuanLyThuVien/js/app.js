@@ -6,7 +6,7 @@ import { $ } from './giao-dien/giao-dien.js';
 import { Theme } from './giao-dien/sang-toi.js';
 
 // Khởi động ứng dụng
-const App = (() => {
+const App = (function () {
   const pages = [
     ['menu', 'Menu'], ['sach', 'Sách'], ['docgia', 'Đọc giả'],
     ['theloai', 'Thể loại'], ['muontra', 'Mượn trả'],
@@ -33,14 +33,16 @@ const App = (() => {
       return; // Kết thúc hàm tại đây.
     }
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); // Bỏ tiền tố hash và tách đường dẫn thành các phần để chọn trang.
-    const page = parts[0] === 'quanly' && pages.some(([key]) => key === parts[1]) ? parts[1] : 'menu'; // Chọn khóa trang hợp lệ trong pages, nếu không có thì dùng menu.
-    $('#staffName').textContent = user.ten; // Cập nhật văn bản hiển thị của Gọi $.
+    const page = parts[0] === 'quanly' && pages.some(function (item) { return item[0] === parts[1]; }) ? parts[1] : 'menu'; // Chọn khóa trang hợp lệ trong pages, nếu không có thì dùng menu.
+    $('#staffName').textContent = user.ten; // Cập nhật văn bản của phần tử.
     // Đồng bộ tên trang trên thanh công cụ với đường dẫn đang mở.
-    $('#currentPageLabel').textContent = pages.find(([key]) => key === page)[1]; // Cập nhật văn bản hiển thị của Gọi $.
+    $('#currentPageLabel').textContent = pages.find(function (item) { return item[0] === page; })[1]; // Cập nhật văn bản của phần tử.
     // Đóng sidebar trên điện thoại khi chuyển trang.
     document.body.classList.remove('nav-open'); // Gọi document.body.classList.remove để xóa dữ liệu.
-    $('#navToggle').setAttribute('aria-expanded','false'); // Đặt thuộc tính của.
-    $('#staffNav').innerHTML = pages.map(([key, label]) => {
+    $('#navToggle').setAttribute('aria-expanded','false'); // Đặt thuộc tính cho phần tử.
+    $('#staffNav').innerHTML = pages.map(function (item) {
+      const key = item[0]; // Mã trang.
+      const label = item[1]; // Tên hiển thị.
       const active = key === page; // Gán giá trị ban đầu cho active.
       const icon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + navIcons[key] + '</svg>'; // Gán giá trị ban đầu cho icon.
       return '<a href="#/quanly/' + (key === 'menu' ? '' : key) + '" class="' + (active ? 'active' : '') +
@@ -52,37 +54,37 @@ const App = (() => {
   function init() { // Gắn sự kiện và chuẩn bị màn hình.
     Theme.init(); // Khởi tạo của Theme.
     // Nút Menu mở hoặc đóng sidebar trên màn hình nhỏ.
-    $('#navToggle').addEventListener('click', () => {
+    $('#navToggle').addEventListener('click', function () {
       const open = document.body.classList.toggle('nav-open'); // Bật hoặc tắt trạng thái của document; lưu vào open.
-      $('#navToggle').setAttribute('aria-expanded', String(open)); // Đặt thuộc tính của.
+      $('#navToggle').setAttribute('aria-expanded', String(open)); // Đặt thuộc tính cho phần tử.
     }); // Gọi .addEventListener để gắn hàm xử lý sự kiện.
-    document.addEventListener('click', e => {
+    document.addEventListener('click', function (e) {
       if (document.body.classList.contains('nav-open') && (e.target.closest('#staffNav a') || !e.target.closest('#staffHeader, #navToggle'))) { // Mở nhánh khi điều kiện đúng.
         document.body.classList.remove('nav-open'); // Gọi document.body.classList.remove để xóa dữ liệu.
-        $('#navToggle').setAttribute('aria-expanded','false'); // Đặt thuộc tính của.
+        $('#navToggle').setAttribute('aria-expanded','false'); // Đặt thuộc tính cho phần tử.
       }
     }); // Gọi document.addEventListener để gắn hàm xử lý sự kiện.
-    document.addEventListener('keydown', e => {
+    document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { // Mở nhánh khi điều kiện đúng.
         document.body.classList.remove('nav-open'); // Gọi document.body.classList.remove để xóa dữ liệu.
-        $('#navToggle').setAttribute('aria-expanded','false'); // Đặt thuộc tính của.
+        $('#navToggle').setAttribute('aria-expanded','false'); // Đặt thuộc tính cho phần tử.
       }
     }); // Khởi tạo màu giao diện và nút chuyển sáng tối.
     Staff.init(); // Gắn sự kiện cho các màn hình quản lý.
-    DB.onSync = () => { if (Auth.nhanVien()) Staff.refresh(); else route(); }; // Cập nhật onSync của DB.
-    $('#formLogin').addEventListener('submit', (event) => {
+    DB.onSync = function () { if (Auth.nhanVien()) Staff.refresh(); else route(); }; // Cập nhật onSync của DB.
+    $('#formLogin').addEventListener('submit', function (event) {
       event.preventDefault(); // Gọi event.preventDefault.
       const result = Auth.dangNhap($('#lgTk').value, $('#lgMk').value); // Gửi giá trị hai ô nhập cho dịch vụ đăng nhập, nhận kết quả ok hoặc loi.
-      $('#loginError').textContent = result.loi || ''; // Cập nhật văn bản hiển thị của Gọi $.
+      $('#loginError').textContent = result.loi || ''; // Cập nhật văn bản của phần tử.
       if (result.loi) return; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
       $('#formLogin').reset(); // Gọi .reset.
       location.hash = '#/quanly'; // Đặt đường dẫn về menu quản lý sau khi đăng nhập thành công.
       route(); // Chuyển trang của dữ liệu.
     });
-    const logout = () => {
+    const logout = function () {
       Auth.logout(); // Kết thúc phiên đăng nhập.
       location.hash = '#/'; // Cập nhật hash của location.
-      $('#loginError').textContent = ''; // Cập nhật văn bản hiển thị của Gọi $.
+      $('#loginError').textContent = ''; // Cập nhật văn bản của phần tử.
       route(); // Chuyển trang của dữ liệu.
     };
     $('#logoutBtn').addEventListener('click', logout); // Gắn hàm xử lý sự kiện.

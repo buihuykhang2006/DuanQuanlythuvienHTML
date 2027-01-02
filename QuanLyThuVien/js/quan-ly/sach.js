@@ -9,7 +9,7 @@ import { SortUI } from '../giao-dien/sap-xep.js';
 const bookService = { // Tạo nhóm giá trị bookService.
   /** Nhận dữ liệu sách và lưu vào danh mục. */
   add(data) {
-    const book = { ...data }; // Sao chép dữ liệu sách thành bản ghi.
+    const book = Object.assign({}, data); // Sao chép dữ liệu sách thành bản ghi.
     DB.data.sach.push(book); // Gọi DB.data.sach.push để thêm vào cuối danh sách.
     DB.save(); // Gọi DB.save để lưu dữ liệu.
   }, // Thêm sách và lưu dữ liệu.
@@ -24,7 +24,7 @@ const bookService = { // Tạo nhóm giá trị bookService.
   /** Nhận mã sách, kiểm tra phiếu liên quan rồi xóa sách và dữ liệu đọc. Trả kết quả dạng boolean. */
   remove(id) {
     if (!DB.find('sach', id) || DB.sachCoPhieu(id)) return false; // Từ chối khi không tìm thấy sách hoặc sách đã có phiếu tham chiếu.
-    DB.data.sach = DB.data.sach.filter(b => b.ma !== id); // Thay mảng sách bằng các bản ghi có mã khác id.
+    DB.data.sach = DB.data.sach.filter(function (b) { return b.ma !== id; }); // Thay mảng sách bằng các bản ghi có mã khác id.
     DB.save(); return true; // Lưu mảng đã thay đổi và trả true cho nơi gọi.
   }, // Kết thúc thao tác và trả kết quả.
 };
@@ -32,19 +32,19 @@ const bookService = { // Tạo nhóm giá trị bookService.
 // Biểu mẫu sách
 'use strict'; // Thực hiện câu lệnh.
 /** Điều khiển biểu mẫu và danh sách sách. */
-const Sach = (() => {
+const Sach = (function () {
   let selected = null; // Gán giá trị ban đầu cho selected.
   let f; // Khai báo f.
 
   // Sắp xếp: mặc định theo tên sách A → Z; bấm tiêu đề cột hoặc dùng ô chọn để đổi tiêu chí / chiều
   const sortSt = { key: 'ma', dir: 'asc' }; // Tạo nhóm giá trị sortSt.
   const COLS = { // Khai báo các cột được phép sắp xếp.
-    ten: { label: 'Tên sách', type: 'text', get: (s) => s.ten },
-    ma: { label: 'Mã sách', type: 'code', get: (s) => s.ma },
-    tacGia: { label: 'Tác giả', type: 'text', get: (s) => s.tacGia },
-    nam: { label: 'Năm xuất bản', type: 'num', get: (s) => s.nam || null },
-    sl: { label: 'Số lượng', type: 'num', get: (s) => s.sl },
-    tl: { label: 'Thể loại', type: 'text', get: (s) => DB.tenTheLoai(s.tl) }
+    ten: { label: 'Tên sách', type: 'text', get: function (s) { return s.ten; } },
+    ma: { label: 'Mã sách', type: 'code', get: function (s) { return s.ma; } },
+    tacGia: { label: 'Tác giả', type: 'text', get: function (s) { return s.tacGia; } },
+    nam: { label: 'Năm xuất bản', type: 'num', get: function (s) { return s.nam || null; } },
+    sl: { label: 'Số lượng', type: 'num', get: function (s) { return s.sl; } },
+    tl: { label: 'Thể loại', type: 'text', get: function (s) { return DB.tenTheLoai(s.tl); } }
   };
 
   function capNhatLuaChon() { // Bật nút sửa, xóa theo dòng đã chọn.
@@ -61,7 +61,7 @@ const Sach = (() => {
     $('#sMoi').onclick = lamMoi; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#sTim').addEventListener('input', render); // Gắn hàm xử lý sự kiện.
     SortUI.mount({ host: $('#sSort'), table: $('#sTable'), cols: COLS, state: sortSt, onChange: render }); // Gắn điều khiển sắp xếp với bảng.
-    $('#sBody').addEventListener('click', (e) => {
+    $('#sBody').addEventListener('click', function (e) {
       const tr = e.target.closest('tr[data-id]'); // Gọi e.target.closest; lưu vào tr.
       if (tr) chon(tr.dataset.id); // Chọn dòng nếu tìm thấy dòng được bấm.
     });
@@ -71,7 +71,7 @@ const Sach = (() => {
   function loadTheLoai() { // Nạp thể loại vào ô chọn.
     const cur = f.tl.value; // Gán giá trị ban đầu cho cur.
     f.tl.innerHTML = DB.data.theLoai
-      .map((t) => `<option value="${esc(t.ma)}">${esc(t.ma)} – ${esc(t.ten)}</option>`).join(''); // Cập nhật nội dung HTML của f.tl.
+      .map(function (t) { return `<option value="${esc(t.ma)}">${esc(t.ma)} – ${esc(t.ten)}</option>`; }).join(''); // Cập nhật nội dung HTML của f.tl.
     if (cur && DB.find('theLoai', cur)) f.tl.value = cur; // Giữ lựa chọn còn tồn tại.
   } // Nạp lựa chọn thể loại.
 
@@ -93,7 +93,7 @@ const Sach = (() => {
     selected = ma; // Cập nhật dòng đã chọn.
     capNhatLuaChon(); // Hiện dòng vừa chọn.
     f.ma.value = s.ma; f.ten.value = s.ten; f.tg.value = s.tacGia || ''; // Cập nhật giá trị ô nhập f.tg.
-    f.nam.value = s.nam || ''; f.sl.value = s.sl ?? 0; f.tl.value = s.tl; f.moTa.value = s.moTa || ''; // năm = 0 nghĩa là chưa nhập
+    f.nam.value = s.nam || ''; f.sl.value = (s.sl == null ? 0 : s.sl); f.tl.value = s.tl; f.moTa.value = s.moTa || ''; // năm = 0 nghĩa là chưa nhập
     f.ma.readOnly = true; // Cập nhật readOnly của mã của các ô nhập.
     UI.highlight($('#sBody'), ma); // Đánh dấu dòng đang chọn.
   } // Đưa bản ghi được chọn vào biểu mẫu.
@@ -165,12 +165,11 @@ const Sach = (() => {
   function render() { // Lọc và hiển thị danh sách.
     if (!f) return; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
     const kw = Util.fold($('#sTim').value.trim()); // Gọi Util.fold; lưu vào kw.
-    const ds = DB.data.sach.filter((s) =>
-      !kw || Util.fold(s.ma).includes(kw) || Util.fold(s.ten).includes(kw) || Util.fold(s.tacGia).includes(kw));
+    const ds = DB.data.sach.filter(function (s) { return !kw || Util.fold(s.ma).includes(kw) || Util.fold(s.ten).includes(kw) || Util.fold(s.tacGia).includes(kw); });
     SortUI.sort(ds, sortSt, COLS); // Sắp xếp danh sách theo cột đang chọn.
-    AdminView.books(ds, selected, id => DB.tenTheLoai(id)); // Danh sách sách của AdminView.
+    AdminView.books(ds, selected, function (id) { return DB.tenTheLoai(id); }); // Danh sách sách của AdminView.
     // giống lblTongSo: số dòng đang hiển thị
-    $('#sTong').textContent = '— Tổng số sách: ' + ds.length; // Cập nhật văn bản hiển thị của Gọi $.
+    $('#sTong').textContent = '— Tổng số sách: ' + ds.length; // Cập nhật văn bản của phần tử.
   } // Lọc, sắp xếp và hiển thị dữ liệu.
 
   function show() { // Nạp dữ liệu và hiển thị trang.

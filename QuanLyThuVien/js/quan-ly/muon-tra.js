@@ -13,7 +13,7 @@ const borrowService = { // Tạo nhóm giá trị borrowService.
   add(p) {
     if (DB.find('phieuMuon', p.ma)) return 'Mã phiếu này đã tồn tại!'; // Tìm mã phiếu trùng. Nếu đã có, trả lỗi ngay để không thêm bản ghi thứ hai.
     if (!this.validReferences(p)) return 'Mã đọc giả, nhân viên hoặc sách không tồn tại!'; // Dừng nếu thiếu mã đọc giả, nhân viên hoặc sách.
-    const loan = { ...p }; // Sao chép dữ liệu phiếu để lưu.
+    const loan = Object.assign({}, p); // Sao chép dữ liệu phiếu để lưu.
     if (phieuDangMuon(loan) && !DB.capNhatSoLuong(p.sach, -1)) return 'Sách đã hết trong kho!'; // Nếu phiếu giữ sách, trừ một đơn vị tồn. Nếu trừ thất bại, trả lỗi trước khi thêm phiếu.
     DB.data.phieuMuon.push(loan); DB.save(); return null; // Đưa loan vào mảng phiếu, gọi DB.save rồi trả null cho controller.
   }, // Kết thúc thao tác và trả kết quả.
@@ -33,7 +33,7 @@ const borrowService = { // Tạo nhóm giá trị borrowService.
     const old = DB.find('phieuMuon', id); // Lấy bản ghi cũ để kiểm tra và đối chiếu. Trong update dùng p.ma, trong remove dùng id.
     if (!old) return false; // Khi không có phiếu cũ, dừng trước khi điều chỉnh tồn. Kiểu kết quả lỗi phụ thuộc phương thức đang chạy.
     if (phieuDangMuon(old)) DB.capNhatSoLuong(old.sach, 1); // Khi xóa phiếu đang giữ sách, hoàn một cuốn trước khi xóa phiếu.
-    DB.data.phieuMuon = DB.data.phieuMuon.filter(p => p.ma !== id); DB.save(); return true; // Lọc bỏ phiếu có mã id, lưu mảng còn lại và trả true.
+    DB.data.phieuMuon = DB.data.phieuMuon.filter(function (p) { return p.ma !== id; }); DB.save(); return true; // Lọc bỏ phiếu có mã id, lưu mảng còn lại và trả true.
   }, // Xóa bản ghi khi điều kiện cho phép.
 };
 
@@ -48,7 +48,7 @@ const borrowService = { // Tạo nhóm giá trị borrowService.
  *         đổi sách / từ đang giữ -> Đã trả => hoàn sách cũ.
  *  - Xóa phiếu đang giữ sách -> hoàn 1 vào kho.
  */
-const MuonTra = (() => {
+const MuonTra = (function () {
   const DA_TRA = 'Đã trả'; // Gán giá trị ban đầu cho DA_TRA.
   const MSG_FK = 'Dữ liệu không hợp lệ: Mã đọc giả, Mã nhân viên hoặc Mã sách không tồn tại!'; // Gán giá trị ban đầu cho MSG_FK.
   let selected = null; // Gán giá trị ban đầu cho selected.
@@ -58,17 +58,17 @@ const MuonTra = (() => {
   // Sắp xếp: mặc định theo mã phiếu tăng dần. Ngày trả còn trống luôn nằm cuối.
   const sortSt = { key: 'ma', dir: 'asc' }; // Tạo nhóm giá trị sortSt.
   const COLS = { // Khai báo các cột được phép sắp xếp.
-    ma: { label: 'Mã phiếu', type: 'text', get: (p) => p.ma },
-    dg: { label: 'Mã ĐG', type: 'text', get: (p) => p.dg },
-    nv: { label: 'Mã NV', type: 'text', get: (p) => p.nv },
-    sach: { label: 'Mã sách', type: 'text', get: (p) => p.sach },
-    ngayMuon: { label: 'Ngày mượn', type: 'date', get: (p) => p.ngayMuon },
-    han: { label: 'Hạn trả', type: 'date', get: (p) => p.han },
-    ngayTra: { label: 'Ngày trả TT', type: 'date', get: (p) => p.ngayTra },
-    tt: { label: 'Trạng thái', type: 'text', get: (p) => p.tt }
+    ma: { label: 'Mã phiếu', type: 'text', get: function (p) { return p.ma; } },
+    dg: { label: 'Mã ĐG', type: 'text', get: function (p) { return p.dg; } },
+    nv: { label: 'Mã NV', type: 'text', get: function (p) { return p.nv; } },
+    sach: { label: 'Mã sách', type: 'text', get: function (p) { return p.sach; } },
+    ngayMuon: { label: 'Ngày mượn', type: 'date', get: function (p) { return p.ngayMuon; } },
+    han: { label: 'Hạn trả', type: 'date', get: function (p) { return p.han; } },
+    ngayTra: { label: 'Ngày trả TT', type: 'date', get: function (p) { return p.ngayTra; } },
+    tt: { label: 'Trạng thái', type: 'text', get: function (p) { return p.tt; } }
   };
 
-  const dangGiu = (tt) => tt !== DA_TRA && tt !== 'Da tra'; // Nhận diện phiếu chưa trả.
+  const dangGiu = function (tt) { return tt !== DA_TRA && tt !== 'Da tra'; }; // Nhận diện phiếu chưa trả.
 
   function capNhatLuaChon() { // Bật nút sửa, xóa theo dòng đã chọn.
     for (const id of ['mpSua','mpXoa']) { // Duyệt từng phần tử trong danh sách.
@@ -82,23 +82,23 @@ const MuonTra = (() => {
       ngayMuon: $('#mpNgayMuon'), han: $('#mpHan'), tt: $('#mpTt'),
       ngayTra: $('#mpNgayTra'), ghiChu: $('#mpGhiChu')
     };
-    $('#mpThem').onclick = () => { const l = kiemTra(); if (l) return UI.toast(l, 'warn'); thucHienThem(); }; // Gắn hàm xử lý khi bấm vào phần tử.
+    $('#mpThem').onclick = function () { const l = kiemTra(); if (l) return UI.toast(l, 'warn'); thucHienThem(); }; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#mpSua').onclick = btnSua; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#mpXoa').onclick = xoa; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#mpLuu').onclick = luu; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#mpHuy').onclick = lamMoi; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#mpLoc').onclick = apDungLoc; // Gắn hàm xử lý khi bấm vào phần tử.
-    $('#mpBoLoc').onclick = () => { $('#mpTim').value = $('#mpTu').value = $('#mpDen').value = ''; apDungLoc(); }; // Gắn hàm xử lý khi bấm vào phần tử.
-    $('#mpTim').addEventListener('keydown', (e) => { if (e.key === 'Enter') apDungLoc(); }); // Gắn hàm xử lý sự kiện.
+    $('#mpBoLoc').onclick = function () { $('#mpTim').value = $('#mpTu').value = $('#mpDen').value = ''; apDungLoc(); }; // Gắn hàm xử lý khi bấm vào phần tử.
+    $('#mpTim').addEventListener('keydown', function (e) { if (e.key === 'Enter') apDungLoc(); }); // Gắn hàm xử lý sự kiện.
     SortUI.mount({ host: $('#mpSort'), table: $('#mpTable'), cols: COLS, state: sortSt, onChange: render }); // Gắn điều khiển sắp xếp với bảng.
     f.tt.addEventListener('change', capNhatNgayTra); // Gắn hàm xử lý sự kiện.
-    f.ngayMuon.addEventListener('change', () => {
+    f.ngayMuon.addEventListener('change', function () {
       // Hạn trả không được nhỏ hơn ngày mượn
       if (!f.ngayMuon.value) return; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
       f.han.min = f.ngayMuon.value; // Cập nhật min của han của các ô nhập.
       if (f.han.value < f.ngayMuon.value) f.han.value = Util.addDays(f.ngayMuon.value, 7); // Nếu giá trị ô nhập của han của các ô nhập nhỏ hơn giá trị ô nhập của ngayMuon của các ô nhập thì xử lý nhánh này.
     });
-    $('#mpBody').addEventListener('click', (e) => {
+    $('#mpBody').addEventListener('click', function (e) {
       const tr = e.target.closest('tr[data-id]'); // Gọi e.target.closest; lưu vào tr.
       if (tr) chon(tr.dataset.id); // Chọn dòng nếu tìm thấy dòng được bấm.
     });
@@ -168,8 +168,7 @@ const MuonTra = (() => {
   } // Tạo đối tượng dữ liệu từ các ô nhập.
 
   /** Mã đọc giả / nhân viên / sách phải tồn tại (khóa ngoại) */
-  const khoaNgoaiHopLe = (p) =>
-    DB.find('docGia', p.dg) && DB.find('nhanVien', p.nv) && DB.find('sach', p.sach);
+  const khoaNgoaiHopLe = function (p) { return DB.find('docGia', p.dg) && DB.find('nhanVien', p.nv) && DB.find('sach', p.sach); };
 
   /** Gửi phiếu từ biểu mẫu cho dịch vụ, báo kết quả rồi làm mới bảng. */
   function thucHienThem() { // Khai báo hàm thucHienThem.
@@ -215,7 +214,7 @@ const MuonTra = (() => {
     render(); // Gọi render để vẽ lại giao diện.
   } // Cập nhật điều kiện lọc.
 
-  const quaHan = (p) => dangGiu(p.tt) && p.han < Util.today(); // Khai báo hàm quaHan.
+  const quaHan = function (p) { return dangGiu(p.tt) && p.han < Util.today(); }; // Khai báo hàm quaHan.
 
   function badge(p) { // Khai báo hàm badge.
     const tt = quaHan(p) ? 'Trễ hạn' : p.tt; // Hiện trạng thái theo hạn trả.
@@ -225,7 +224,7 @@ const MuonTra = (() => {
 
   function render() { // Lọc và hiển thị danh sách.
     if (!f) return; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
-    const ds = DB.data.phieuMuon.filter((p) => {
+    const ds = DB.data.phieuMuon.filter(function (p) {
       if (loc.kw && !(Util.contains(p.ma, loc.kw) || Util.contains(p.dg, loc.kw) ||
                       Util.contains(p.nv, loc.kw) || Util.contains(quaHan(p) ? 'Trễ hạn' : p.tt, loc.kw))) return false; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
       if (loc.tu && p.ngayMuon < loc.tu) return false; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
@@ -238,9 +237,9 @@ const MuonTra = (() => {
 
   /** Gợi ý mã đọc giả / nhân viên / sách trong các ô nhập */
   function loadGoiY() { // Nạp gợi ý mã cho phiếu mượn.
-    $('#dlDocGia').innerHTML = DB.data.docGia.map((d) => `<option value="${esc(d.ma)}">${esc(d.ten)}</option>`).join(''); // Cập nhật nội dung HTML của .
-    $('#dlNhanVien').innerHTML = DB.data.nhanVien.map((n) => `<option value="${esc(n.ma)}">${esc(n.ten)}</option>`).join(''); // Cập nhật nội dung HTML của .
-    $('#dlSach').innerHTML = DB.data.sach.map((s) => `<option value="${esc(s.ma)}">${esc(s.ten)} (còn ${s.sl})</option>`).join(''); // Cập nhật nội dung HTML của .
+    $('#dlDocGia').innerHTML = DB.data.docGia.map(function (d) { return `<option value="${esc(d.ma)}">${esc(d.ten)}</option>`; }).join(''); // Cập nhật nội dung HTML của .
+    $('#dlNhanVien').innerHTML = DB.data.nhanVien.map(function (n) { return `<option value="${esc(n.ma)}">${esc(n.ten)}</option>`; }).join(''); // Cập nhật nội dung HTML của .
+    $('#dlSach').innerHTML = DB.data.sach.map(function (s) { return `<option value="${esc(s.ma)}">${esc(s.ten)} (còn ${s.sl})</option>`; }).join(''); // Cập nhật nội dung HTML của .
   } // Nạp gợi ý mã cho phiếu mượn.
 
   function show() { // Nạp dữ liệu và hiển thị trang.

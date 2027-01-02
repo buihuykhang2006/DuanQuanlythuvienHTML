@@ -84,3 +84,10 @@ Nút sáng tối → sang-toi.js → CSS đổi màu
 ## Luồng hiển thị chung
 
 index.html → app.js → dieu-huong.js → tệp chức năng trong quan-ly → db.js → giao-dien.js → bảng trên trang
+
+## Cú pháp dễ đọc
+
+- Hàm xử lý dùng `function`, điều kiện dùng `if` hoặc toán tử ba ngôi.
+- Truy cập phần tử mảng bằng chỉ số như `item[0]`, `item[1]`.
+- Kiểm tra dữ liệu có giá trị trước khi đọc thuộc tính.
+- Các tệp vẫn dùng `import` và `export` để giữ cấu trúc thư mục. Chuỗi mẫu HTML vẫn được giữ ở các đoạn dựng bảng.

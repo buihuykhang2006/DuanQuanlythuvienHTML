@@ -19,16 +19,16 @@ function phieuQuaHan(p, today) { return phieuDangMuon(p) && p.han < today; } // 
  *   phieuMuon {ma, dg, nv, sach, ngayMuon, han, ngayTra, tt, ghiChu}
  * Ngày lưu theo định dạng YYYY-MM-DD.
  */
-const DB = (() => {
+const DB = (function () {
   const KEY = 'qltv_data_v1'; // Gán giá trị ban đầu cho KEY.
-  const storage = { read: () => localStorage.getItem(KEY), write: value => localStorage.setItem(KEY, value) }; // Tạo nhóm giá trị storage.
+  const storage = { read: function () { return localStorage.getItem(KEY); }, write: function (value) { return localStorage.setItem(KEY, value); } }; // Tạo nhóm giá trị storage.
 
   // Dữ liệu mẫu lấy từ Data/InitDatabase.sql
   // (S001, S002 đã trừ 1 vì có 2 phiếu đang mượn)
   // Danh mục mẫu. Năm 0 nghĩa là chưa xác định năm xuất bản.
   // Dấu nhận diện sách mẫu cũ, dùng một lần khi thu gọn dữ liệu đã lưu.
   const MAU_CU = [["Python Crash Course","Eric Matthes",2015,"IT"],["The Elements of Computing Systems","Noam Nisan, Shimon Schocken",2005,"IT"],["Structure and Interpretation of Computer Programs","Harold Abelson, Gerald Jay Sussman, Julie Sussman",1985,"IT"],["Đắc nhân tâm","Dale Carnegie",1936,"KN"],["Concepts, Techniques, and Models of Computer Programming","Peter Van Roy, Seif Haridi",2004,"IT"],["Computer Science Made Simple","V. Anton Spraul",2006,"IT"],["Computer Science From Scratch","David Kopec",2025,"IT"],["Kiêu hãnh và định kiến","Jane Austen",1813,"VH"],["Oliver Twist","Charles Dickens",1838,"VH"],["Jane Eyre","Charlotte Brontë",1847,"VH"],["Gatsby vĩ đại","F. Scott Fitzgerald",1925,"VH"],["Những người khốn khổ","Victor Hugo",1862,"VH"],["Don Quixote – Nhà quý tộc tài ba xứ Mancha","Miguel de Cervantes",1605,"VH"],["Atomic Habits – Thay đổi tí hon, hiệu quả bất ngờ","James Clear",2018,"KN"],["7 thói quen hiệu quả","Stephen R. Covey",1989,"KN"],["Làm ra làm, chơi ra chơi","Cal Newport",2016,"KN"],["Sức mạnh của thói quen","Charles Duhigg",2012,"KN"],["Câu lạc bộ 5 giờ sáng","Robin Sharma",2018,"KN"],["Lược sử thời gian","Stephen Hawking",1988,"KH"],["Vũ trụ","Carl Sagan",1980,"KH"],["Gen vị kỷ","Richard Dawkins",1976,"KH"],["Nguồn gốc muôn loài","Charles Darwin",1859,"KH"],["Lược sử vạn vật","Bill Bryson",2003,"KH"],["Gen: Lịch sử và tương lai của nhân loại","Siddhartha Mukherjee",2016,"KH"],["Sapiens – Lược sử loài người","Yuval Noah Harari",2011,"LS"],["Súng, vi trùng và thép","Jared Diamond",1997,"LS"],["Con đường tơ lụa","Peter Frankopan",2015,"LS"],["The Histories","Herodotus",0,"LS"],["Lịch sử thế giới qua 100 hiện vật","Neil MacGregor",2010,"LS"],["The Decline and Fall of the Roman Empire","Edward Gibbon",1776,"LS"],["Của cải của các quốc gia","Adam Smith",1776,"KT"],["Khởi nghiệp tinh gọn","Eric Ries",2011,"KT"],["The Innovator’s Dilemma","Clayton M. Christensen",1997,"KT"],["Từ tốt đến vĩ đại","Jim Collins",2001,"KT"],["Khởi nghiệp với 100 đô la","Chris Guillebeau",2012,"KT"],["Nhà đầu tư thông minh","Benjamin Graham",1949,"KT"],["Hoàng tử bé","Antoine de Saint-Exupéry",1943,"TN"],["Charlotte và Wilbur","E. B. White",1952,"TN"],["Matilda","Roald Dahl",1988,"TN"],["Alice ở xứ sở diệu kỳ","Lewis Carroll",1865,"TN"],["Khu vườn bí mật","Frances Hodgson Burnett",1911,"TN"],["Cậu bé rừng xanh","Rudyard Kipling",1894,"TN"],["Tư duy nhanh và chậm","Daniel Kahneman",2011,"TL"],["Đi tìm lẽ sống","Viktor E. Frankl",1946,"TL"],["The Happiness Hypothesis","Jonathan Haidt",2006,"TL"],["Dòng chảy","Mihaly Csikszentmihalyi",1990,"TL"],["Tâm lý học thành công","Carol S. Dweck",2006,"TL"],["Giải mã giấc mơ","Sigmund Freud",1900,"TL"],["English Grammar in Use","Raymond Murphy",1985,"NN"],["Essential Grammar in Use","Raymond Murphy",1990,"NN"],["Advanced Grammar in Use","Martin Hewings",1999,"NN"],["English Vocabulary in Use: Elementary","Michael McCarthy, Felicity O’Dell",1999,"NN"],["English Vocabulary in Use: Upper-Intermediate","Michael McCarthy, Felicity O’Dell",1994,"NN"],["English Collocations in Use: Intermediate","Michael McCarthy, Felicity O’Dell",2005,"NN"],["Tinh thần pháp luật","Montesquieu",1748,"PL"],["Bàn về tự do","John Stuart Mill",1859,"PL"],["Bàn về khế ước xã hội","Jean-Jacques Rousseau",1762,"PL"],["Luận cương Liên bang","Alexander Hamilton, James Madison, John Jay",1788,"PL"],["Cộng hòa","Plato",0,"PL"],["Quyền con người","Thomas Paine",1791,"PL"],["Ai rồi cũng chết","Atul Gawande",2014,"YS"],["Hoàng đế của bách bệnh","Siddhartha Mukherjee",2010,"YS"],["Sang chấn tâm lý – Hiểu để chữa lành","Bessel van der Kolk",2014,"YS"],["Người đàn ông nhầm vợ với một chiếc mũ","Oliver Sacks",1985,"YS"],["Danh mục kiểm tra","Atul Gawande",2009,"YS"],["Cuộc đời bất tử của Henrietta Lacks","Rebecca Skloot",2010,"YS"],["Open – Trải lòng","Andre Agassi",2009,"TT"],["Sinh ra để chạy","Christopher McDougall",2009,"TT"],["The Inner Game of Tennis","W. Timothy Gallwey",1974,"TT"],["Tôi nói gì khi nói về chạy bộ","Haruki Murakami",2007,"TT"],["The Boys in the Boat","Daniel James Brown",2013,"TT"],["Bóng chày tài năng","Michael Lewis",2003,"TT"],["Nicomachean Ethics","Aristotle",0,"TH"],["Suy tưởng","Marcus Aurelius",0,"TH"],["The Problems of Philosophy","Bertrand Russell",1912,"TH"],["Luận ngữ","Confucius và môn đệ",0,"TH"],["The Bhagavad Gita","Khuyết danh",0,"TH"],["Sợ hãi và run rẩy","Søren Kierkegaard",1843,"TH"],["Số đỏ","Vũ Trọng Phụng",0,"VH"],["Tắt đèn","Ngô Tất Tố",0,"VH"],["Những ngày thơ ấu","Nguyên Hồng",0,"VH"],["Truyện Kiều","Nguyễn Du",0,"VH"],["Chí Phèo","Nam Cao",0,"VH"],["Vợ nhặt","Kim Lân",0,"VH"],["Lão Hạc","Nam Cao",0,"VH"],["Đời thừa","Nam Cao",0,"VH"],["Dế Mèn phiêu lưu ký","Tô Hoài",0,"VH"],["Quê nội","Võ Quảng",0,"VH"],["Tuổi thơ dữ dội","Phùng Quán",0,"VH"],["Chiếc lược ngà","Nguyễn Quang Sáng",0,"VH"],["Bến quê","Nguyễn Minh Châu",0,"VH"],["Mùa lá rụng trong vườn","Ma Văn Kháng",0,"VH"],["Thương nhớ mười hai","Vũ Bằng",0,"VH"],["Bỉ vỏ","Nguyên Hồng",0,"VH"],["Tôi thấy hoa vàng trên cỏ xanh","Nguyễn Nhật Ánh",0,"VH"],["Mắt biếc","Nguyễn Nhật Ánh",0,"VH"],["Đại Việt sử ký toàn thư","Ngô Sĩ Liên và các sử thần",0,"LS"],["Việt Nam sử lược","Trần Trọng Kim",0,"LS"],["Lịch sử Việt Nam bằng tranh","Trần Bạch Đằng (chủ biên)",0,"LS"],["Bên thắng cuộc","Huy Đức",0,"LS"],["Xứ Đàng Trong năm 1621","Cristoforo Borri",0,"LS"],["Phủ biên tạp lục","Lê Quý Đôn",0,"LS"]]; // Tạo danh sách MAU_CU.
-  const seedCoBan = () => ({
+  const seedCoBan = function () { return {
     nhanVien: [
       { ma: 'NV01', ten: 'Bùi Gia Ngọ', sdt: '0901111222', quyen: 'Quản lý', tk: 'admin', mk: '123' },
       { ma: 'NV02', ten: 'Phan Anh Tú', sdt: '0903333444', quyen: 'Nhân viên', tk: 'thuthu', mk: '123' }
@@ -62,15 +62,15 @@ const DB = (() => {
       { ma: 'PM001', dg: 'DG01', nv: 'NV01', sach: 'S001', ngayMuon: '2026-06-01', han: '2026-06-15', ngayTra: null, tt: 'Đang mượn', ghiChu: '' },
       { ma: 'PM002', dg: 'DG02', nv: 'NV02', sach: 'S002', ngayMuon: '2026-06-05', han: '2026-06-20', ngayTra: null, tt: 'Đang mượn', ghiChu: '' }
     ]
-  });
+  }; };
 
   /** Tạo dữ liệu mẫu cho khu quản lý. */
-  const seed = () => {
+  const seed = function () {
     const d = seedCoBan(); // Gọi seedCoBan; lưu vào d.
     d.danhMucMauV2 = true; // Cập nhật danhMucMauV2 của dữ liệu đang xét.
     d.danhMucTiengVietV3 = true; // Cập nhật danhMucTiengVietV3 của dữ liệu đang xét.
     d.thuGonDanhMucV4 = true; // Cập nhật thuGonDanhMucV4 của dữ liệu đang xét.
-    d.nhanVien.forEach(n => { n.mk = Hash.pw(n.tk, n.mk); }); // Gọi d.nhanVien.forEach.
+    d.nhanVien.forEach(function (n) { n.mk = Hash.pw(n.tk, n.mk); }); // Gọi d.nhanVien.forEach.
     return d; // Trả về dữ liệu đang xét.
   };
 
@@ -81,19 +81,21 @@ const DB = (() => {
     // Bổ sung một lần cho dữ liệu trình duyệt cũ, giữ nguyên các mã và phiếu hiện có.
     // Chỉ bỏ sách mẫu cũ còn nguyên thông tin và chưa được bảng khác tham chiếu.
     if (!d.thuGonDanhMucV4) { // Mở nhánh khi điều kiện đúng.
-      const mau = new Set(MAU_CU.map(x => JSON.stringify(x))); // Gán giá trị ban đầu cho mau.
+      const mau = new Set(MAU_CU.map(function (x) { return JSON.stringify(x); })); // Gán giá trị ban đầu cho mau.
       const dangDung = new Set(); // Gán giá trị ban đầu cho dangDung.
-      Object.entries(d).forEach(([bang, rows]) => {
+      Object.entries(d).forEach(function (entry) {
+        const bang = entry[0]; // Tên bảng.
+        const rows = entry[1]; // Danh sách trong bảng.
         if (bang === 'sach' || !Array.isArray(rows)) return; // Nếu bang bằng giá trị văn bản hoặc không có Gọi Array.isArray, kết thúc nhánh này.
-        rows.forEach(r => {
+        rows.forEach(function (r) {
           if (r && typeof r === 'object') { // Mở nhánh khi điều kiện đúng.
             if (r.sach) dangDung.add(r.sach); // Nếu sach của r thì xử lý nhánh này.
             if (r.maSach) dangDung.add(r.maSach); // Nếu maSach của r thì xử lý nhánh này.
           }
         });
       });
-      const giu = d.sach.filter(x => dangDung.has(x.ma) || x.sl !== 6 || !!x.moTa ||
-        !mau.has(JSON.stringify([x.ten, x.tacGia, x.nam, x.tl])));
+      const giu = d.sach.filter(function (x) { return dangDung.has(x.ma) || x.sl !== 6 || !!x.moTa ||
+        !mau.has(JSON.stringify([x.ten, x.tacGia, x.nam, x.tl])); });
       // Sao lưu bản gốc trước khi thay đổi. Nếu không lưu được thì giữ nguyên danh mục.
       let daSaoLuu = false; // Gán giá trị ban đầu cho daSaoLuu.
       try { // Thử thực hiện khối lệnh.
@@ -106,15 +108,15 @@ const DB = (() => {
         const daBo = giu.length < d.sach.length; // Gán giá trị ban đầu cho daBo.
         d.sach = giu; // Cập nhật sach của dữ liệu đang xét.
         // Bổ sung sách mẫu gốc vào mã còn trống, giữ nguyên mã đang được sử dụng.
-        if (daBo) seedCoBan().sach.forEach(b => {
-          if (!d.sach.some(x => x.ma === b.ma || x.ten === b.ten)) d.sach.push({ ...b }); // Nếu không có kiểm tra có phần tử phù hợp của d thì xử lý nhánh này.
+        if (daBo) seedCoBan().sach.forEach(function (b) {
+          if (!d.sach.some(function (x) { return x.ma === b.ma || x.ten === b.ten; })) d.sach.push(Object.assign({}, b)); // Nếu không có kiểm tra có phần tử phù hợp của d thì xử lý nhánh này.
         });
         d.thuGonDanhMucV4 = true; // Cập nhật thuGonDanhMucV4 của dữ liệu đang xét.
         doi = true; // Cập nhật doi.
       }
     }
     // Mật khẩu thủ thư của dữ liệu cũ đang là chữ thường -> băm 1 lần (bản đã băm có 64 ký tự hex nên bỏ qua)
-    d.nhanVien.forEach((n) => {
+    d.nhanVien.forEach(function (n) {
       if (!/^[0-9a-f]{64}$/.test(String(n.mk))) { n.mk = Hash.pw(n.tk, n.mk); doi = true; } // Nếu không có Gọi .test thì xử lý nhánh này.
     });
     if (doi) persist(d); // Nếu doi thì xử lý nhánh này.
@@ -157,18 +159,18 @@ const DB = (() => {
       persist(data); // Gọi persist.
     },
     /** Nhận tên bảng và mã, trả bản ghi tương ứng hoặc null. */
-    find(bang, ma) { return data[bang].find(x => x.ma === ma) || null; }, // Tìm bản ghi theo mã.
+    find(bang, ma) { return data[bang].find(function (x) { return x.ma === ma; }) || null; }, // Tìm bản ghi theo mã.
     tenTheLoai(ma) {
       const t = this.find('theLoai', ma); // Tìm theo mã của ; lưu vào t.
       return t ? t.ten : ma; // Trả về kết quả xử lý.
     },
-    sachCoPhieu(ma) { return data.phieuMuon.some(p => p.sach === ma); },
-    docGiaCoPhieu(ma) { return data.phieuMuon.some(p => p.dg === ma); },
-    theLoaiCoSach(ma) { return data.sach.some(s => s.tl === ma); },
+    sachCoPhieu(ma) { return data.phieuMuon.some(function (p) { return p.sach === ma; }); },
+    docGiaCoPhieu(ma) { return data.phieuMuon.some(function (p) { return p.dg === ma; }); },
+    theLoaiCoSach(ma) { return data.sach.some(function (s) { return s.tl === ma; }); },
     /** Nhận tên bảng, tiền tố và độ rộng, trả mã kế tiếp sau số lớn nhất. */
     nextCode(bang, prefix, width) {
       let max = 0; // Gán giá trị ban đầu cho max.
-      data[bang].forEach(x => {
+      data[bang].forEach(function (x) {
         const n = String(x.ma).slice(prefix.length); // Gọi .slice; lưu vào n.
         if (String(x.ma).startsWith(prefix) && n !== '' && Number.isInteger(Number(n))) max = Math.max(max, Number(n)); // Nếu Gọi .startsWith và n khác giá trị văn bản và Gọi Number.isInteger thì xử lý nhánh này.
       });
@@ -194,16 +196,16 @@ const DB = (() => {
     try { raw = storage.read(); } catch (e) { return; } // Thử thực hiện khối lệnh.
     if (!raw || raw === lastRaw) return; // không có gì mới
     data = load(); // nạp NGAY để mọi thao tác tiếp theo dùng dữ liệu mới nhất (không ghi đè mất dữ liệu của tab khác)
-    const baoGiaoDien = () => { if (typeof api.onSync === 'function') api.onSync(); }; // Khai báo hàm baoGiaoDien.
+    const baoGiaoDien = function () { if (typeof api.onSync === 'function') api.onSync(); }; // Khai báo hàm baoGiaoDien.
     // doTre (ms): dùng khi phát hiện lúc người dùng đang bấm/gõ, để thao tác xong rồi mới vẽ lại màn hình
     if (typeof doTre === 'number' && doTre > 0) setTimeout(baoGiaoDien, doTre); else baoGiaoDien(); // Nếu kết quả xử lý bằng giá trị văn bản và doTre lớn hơn 0 thì xử lý nhánh này.
   } // Nạp thay đổi từ tab khác và báo giao diện.
-  window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) dongBo(); }); // Gắn hàm xử lý sự kiện.
-  window.addEventListener('focus', () => dongBo()); // Gắn hàm xử lý sự kiện.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) dongBo(); }); // Gắn hàm xử lý sự kiện.
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) dongBo(); }); // Gắn hàm xử lý sự kiện.
+  window.addEventListener('focus', function () { return dongBo(); }); // Gắn hàm xử lý sự kiện.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) dongBo(); }); // Gắn hàm xử lý sự kiện.
   // Lớp bảo vệ cuối: ngay trước khi người dùng bấm/gõ trong tab này, chắc chắn đang dùng dữ liệu mới nhất
-  document.addEventListener('pointerdown', () => dongBo(600), true); // Gắn hàm xử lý sự kiện.
-  document.addEventListener('keydown', () => dongBo(600), true); // Gắn hàm xử lý sự kiện.
+  document.addEventListener('pointerdown', function () { return dongBo(600); }, true); // Gắn hàm xử lý sự kiện.
+  document.addEventListener('keydown', function () { return dongBo(600); }, true); // Gắn hàm xử lý sự kiện.
 
   return api; // Trả về api.
 })(); // Xuất đối tượng DB để các module truy cập kho dữ liệu.

@@ -12,13 +12,13 @@ import { ThongKe } from './thong-ke.js';
 // Điều hướng quản lý
 'use strict'; // Thực hiện câu lệnh.
 /** KHU QUẢN LÝ (thủ thư): chuyển giữa các trang quản lý trong #staffMain. */
-const Staff = (() => {
+const Staff = (function () {
   const mods = { docgia: DocGia, sach: Sach, theloai: TheLoai, muontra: MuonTra, thongke: ThongKe }; // Tạo nhóm giá trị mods.
   const names = ['menu', 'docgia', 'sach', 'theloai', 'muontra', 'thongke']; // Tạo danh sách names.
   let cur = null; // trang quản lý đang mở
 
   function init() { // Gắn sự kiện và chuẩn bị màn hình.
-    Object.values(mods).forEach((m) => m.init()); // Gọi .forEach.
+    Object.values(mods).forEach(function (m) { return m.init(); }); // Gọi .forEach.
   } // Gắn sự kiện và chuẩn bị màn hình.
 
   function show(name, arg) { // Nạp dữ liệu và hiển thị trang.
@@ -26,7 +26,7 @@ const Staff = (() => {
     if (name === "menu") renderDashboard(); // Nếu tên bằng giá trị văn bản thì xử lý nhánh này.
     if (!names.includes(name)) name = 'menu'; // Nếu không có kiểm tra có chứa của names thì xử lý nhánh này.
     cur = name; // Cập nhật cur.
-    $$('#staffMain .page').forEach((p) => p.classList.toggle('hidden', p.id !== 'page-' + name)); // Gọi .forEach.
+    $$('#staffMain .page').forEach(function (p) { return p.classList.toggle('hidden', p.id !== 'page-' + name); }); // Gọi .forEach.
     if (mods[name]) mods[name].render(arg); // Nếu phần tử tên của mods thì xử lý nhánh này.
     document.title = 'Quản lý thư viện'; // Cập nhật title của document.
     window.scrollTo(0, 0); // Gọi window.scrollTo.

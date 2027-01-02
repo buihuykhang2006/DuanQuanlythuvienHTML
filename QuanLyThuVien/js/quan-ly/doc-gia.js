@@ -9,7 +9,7 @@ import { SortUI } from '../giao-dien/sap-xep.js';
 const readerService = { // Tạo nhóm giá trị readerService.
   /** Nhận hồ sơ đọc giả và lưu vào danh sách. */
   add(data) {
-    DB.data.docGia.push({ ...data }); // Thêm bản sao hồ sơ vào danh sách đọc giả.
+    DB.data.docGia.push(Object.assign({}, data)); // Thêm bản sao hồ sơ vào danh sách đọc giả.
     DB.save(); // Gọi DB.save để lưu dữ liệu.
   }, // Thêm hồ sơ và lưu dữ liệu.
   /** Nhận hồ sơ có mã, cập nhật bản ghi và trả kết quả dạng boolean. */
@@ -23,7 +23,7 @@ const readerService = { // Tạo nhóm giá trị readerService.
   /** Nhận mã đọc giả, kiểm tra phiếu liên quan trước khi xóa và trả kết quả dạng boolean. */
   remove(id) {
     if (DB.docGiaCoPhieu(id)) return false; // Nếu Gọi DB.docGiaCoPhieu, kết thúc nhánh này.
-    DB.data.docGia = DB.data.docGia.filter(r => r.ma !== id); // Cập nhật docGia của dữ liệu của DB.
+    DB.data.docGia = DB.data.docGia.filter(function (r) { return r.ma !== id; }); // Cập nhật docGia của dữ liệu của DB.
     DB.save(); // Gọi DB.save để lưu dữ liệu.
     return true; // Trả về true.
   }, // Nếu còn phiếu tham chiếu thì trả false. Nếu không, lọc bỏ hồ sơ, lưu và trả true.
@@ -32,17 +32,17 @@ const readerService = { // Tạo nhóm giá trị readerService.
 // Biểu mẫu đọc giả
 'use strict'; // Thực hiện câu lệnh.
 /** Điều khiển biểu mẫu và danh sách đọc giả. */
-const DocGia = (() => {
+const DocGia = (function () {
   let selected = null; // mã đọc giả đang chọn
   let f; // Khai báo f.
 
   // Sắp xếp: mặc định theo mã tăng dần; bấm tiêu đề cột hoặc dùng ô chọn để đổi tiêu chí / chiều
   const sortSt = { key: 'ma', dir: 'asc' }; // Tạo nhóm giá trị sortSt.
   const COLS = { // Khai báo các cột được phép sắp xếp.
-    ma: { label: 'Mã đọc giả', type: 'text', get: (d) => d.ma },
-    ten: { label: 'Họ tên', type: 'text', get: (d) => d.ten },
-    sdt: { label: 'Số điện thoại', type: 'text', get: (d) => d.sdt },
-    ngay: { label: 'Ngày đăng ký', type: 'date', get: (d) => d.ngay }
+    ma: { label: 'Mã đọc giả', type: 'text', get: function (d) { return d.ma; } },
+    ten: { label: 'Họ tên', type: 'text', get: function (d) { return d.ten; } },
+    sdt: { label: 'Số điện thoại', type: 'text', get: function (d) { return d.sdt; } },
+    ngay: { label: 'Ngày đăng ký', type: 'date', get: function (d) { return d.ngay; } }
   };
 
   function capNhatLuaChon() { // Bật nút sửa, xóa theo dòng đã chọn.
@@ -60,7 +60,7 @@ const DocGia = (() => {
     $('#dgTimBtn').onclick = render; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#dgTim').addEventListener('input', render); // Gắn hàm xử lý sự kiện.
     SortUI.mount({ host: $('#dgSort'), table: $('#dgTable'), cols: COLS, state: sortSt, onChange: render }); // Gắn điều khiển sắp xếp với bảng.
-    $('#dgBody').addEventListener('click', (e) => {
+    $('#dgBody').addEventListener('click', function (e) {
       const tr = e.target.closest('tr[data-id]'); // Gọi e.target.closest; lưu vào tr.
       if (tr) chon(tr.dataset.id); // Chọn dòng nếu tìm thấy dòng được bấm.
     });
@@ -144,8 +144,7 @@ const DocGia = (() => {
   function render() { // Lọc và hiển thị danh sách.
     if (!f) return; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
     const kw = $('#dgTim').value.trim(); // Bỏ khoảng trắng đầu cuối của ; lưu vào kw.
-    const ds = DB.data.docGia.filter((d) =>
-      !kw || Util.contains(d.ma, kw) || Util.contains(d.ten, kw) || Util.contains(d.sdt, kw));
+    const ds = DB.data.docGia.filter(function (d) { return !kw || Util.contains(d.ma, kw) || Util.contains(d.ten, kw) || Util.contains(d.sdt, kw); });
     SortUI.sort(ds, sortSt, COLS); // Sắp xếp danh sách theo cột đang chọn.
     AdminView.readers(ds, selected); // Danh sách đọc giả của AdminView.
   } // Lọc, sắp xếp và hiển thị dữ liệu.

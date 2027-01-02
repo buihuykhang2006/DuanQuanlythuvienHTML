@@ -32,23 +32,25 @@ function renderDashboard() { // Hiển thị số liệu tổng quan.
     ['late','Phiếu quá hạn',s.overdue]
   ];
   // Định dạng số theo tiếng Việt trước khi đưa vào thẻ.
-  const stats = items.map(([key,label,value]) =>
-    '<div class="dashboard-stat ' + (key === 'late' ? 'alert' : '') + '"><div class="stat-icon">' + icon(key) +
-    '</div><span>' + label + '</span><strong>' + Number(value).toLocaleString('vi-VN') + '</strong></div>').join('');
+  const stats = items.map(function (item) {
+    const key = item[0], label = item[1], value = item[2]; // Đọc thông tin thẻ.
+    return '<div class="dashboard-stat ' + (key === 'late' ? 'alert' : '') + '"><div class="stat-icon">' + icon(key) +
+    '</div><span>' + label + '</span><strong>' + Number(value).toLocaleString('vi-VN') + '</strong></div>'; }).join('');
   // Gom phiếu theo tháng mượn trong sáu tháng gần nhất.
   const now = new Date(); // Gán giá trị ban đầu cho now.
-  const months = Array.from({length:6}, (_,i) => {
+  const months = Array.from({length:6}, function (_, i) {
     const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1); // Gán giá trị ban đầu cho d.
     const prefix = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); // Gán giá trị ban đầu cho prefix.
-    return {label:(d.getMonth()+1) + '/' + String(d.getFullYear()).slice(-2), count:DB.data.phieuMuon.filter(p => String(p.ngayMuon).startsWith(prefix)).length}; // Trả về kết quả xử lý.
+    return {label:(d.getMonth()+1) + '/' + String(d.getFullYear()).slice(-2), count:DB.data.phieuMuon.filter(function (p) { return String(p.ngayMuon).startsWith(prefix); }).length}; // Trả về kết quả xử lý.
   });
   // Chuẩn hóa chiều cao cột theo tháng có nhiều lượt nhất.
-  const max = Math.max(1,...months.map(m => m.count)); // Lấy giá trị lớn nhất; lưu vào max.
-  const bars = months.map(m => '<div class="chart-col"><b>' + m.count + '</b><div class="chart-track"><div class="chart-bar" style="height:' + (m.count/max*100) + '%"></div></div><span>' + m.label + '</span></div>').join(''); // Ghép các phần của ; lưu vào bars.
+  let max = 1; // Đặt mức tối thiểu cho biểu đồ.
+  months.forEach(function (m) { if (m.count > max) max = m.count; }); // Lấy giá trị lớn nhất; lưu vào max.
+  const bars = months.map(function (m) { return '<div class="chart-col"><b>' + m.count + '</b><div class="chart-track"><div class="chart-bar" style="height:' + (m.count/max*100) + '%"></div></div><span>' + m.label + '</span></div>'; }).join(''); // Ghép kết quả và lưu vào bars.
   // Sao chép trước khi sắp xếp để giữ nguyên thứ tự dữ liệu trong DB.
-  const recent = [...DB.data.phieuMuon].sort((a,b) => String(b.ngayMuon).localeCompare(String(a.ngayMuon)) || String(b.ma).localeCompare(String(a.ma), 'vi',{numeric:true})).slice(0,5); // Gọi .slice; lưu vào recent.
-  const list = recent.length ? recent.map(p => '<li><div><b>' + esc(p.ma) + '</b><small>' + esc(Util.fmtDate(p.ngayMuon)) + '</small></div><span class="badge ' + (p.tt === 'Đã trả' ? 'ok' : p.han < Util.today() ? 'bad' : 'info') + '">' + esc(p.tt !== 'Đã trả' && p.han < Util.today() ? 'Trễ hạn' : p.tt) + '</span></li>').join('') : '<li>Chưa có phiếu mượn.</li>'; // Gán giá trị ban đầu cho list.
-  const chart = months.some(m => m.count) ? '<div class="chart" role="img" aria-label="Số lượt mượn từng tháng">' + bars + '</div>' : '<p class="chart-empty">Chưa có lượt mượn trong sáu tháng gần đây.</p>'; // Hiện trạng thái trống khi chưa có dữ liệu.
+  const recent = Array.from(DB.data.phieuMuon).sort(function (a, b) { return String(b.ngayMuon).localeCompare(String(a.ngayMuon)) || String(b.ma).localeCompare(String(a.ma), 'vi',{numeric:true}); }).slice(0,5); // Gọi .slice; lưu vào recent.
+  const list = recent.length ? recent.map(function (p) { return '<li><div><b>' + esc(p.ma) + '</b><small>' + esc(Util.fmtDate(p.ngayMuon)) + '</small></div><span class="badge ' + (p.tt === 'Đã trả' ? 'ok' : p.han < Util.today() ? 'bad' : 'info') + '">' + esc(p.tt !== 'Đã trả' && p.han < Util.today() ? 'Trễ hạn' : p.tt) + '</span></li>'; }).join('') : '<li>Chưa có phiếu mượn.</li>'; // Gán giá trị ban đầu cho list.
+  const chart = months.some(function (m) { return m.count; }) ? '<div class="chart" role="img" aria-label="Số lượt mượn từng tháng">' + bars + '</div>' : '<p class="chart-empty">Chưa có lượt mượn trong sáu tháng gần đây.</p>'; // Hiện trạng thái trống khi chưa có dữ liệu.
   // Gắn các thẻ và danh sách vào vùng tổng quan.
   host.innerHTML = '<div class="dashboard-stats">' + stats + '</div><div class="dashboard-panels"><section class="card"><h3>Lượt mượn theo tháng</h3><p class="muted">Sáu tháng gần đây</p>'+ chart + '</section><section class="card"><h3>Phiếu mượn gần đây</h3><ul class="recent-list">' + list + '</ul></section></div>'; // Cập nhật nội dung HTML của host.
 } // Hiển thị số liệu tổng quan.

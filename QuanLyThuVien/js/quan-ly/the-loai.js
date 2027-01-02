@@ -9,7 +9,7 @@ import { SortUI } from '../giao-dien/sap-xep.js';
 const categoryService = { // Tạo nhóm giá trị categoryService.
   /** Nhận thông tin thể loại và lưu. */
   add(data) {
-    DB.data.theLoai.push({ ...data }); // Thêm bản sao thể loại vào danh sách.
+    DB.data.theLoai.push(Object.assign({}, data)); // Thêm bản sao thể loại vào danh sách.
     DB.save(); // Gọi DB.save để lưu dữ liệu.
   }, // Thêm thể loại và lưu dữ liệu.
   /** Nhận mã và tên mới, cập nhật thể loại nếu tồn tại. */
@@ -23,7 +23,7 @@ const categoryService = { // Tạo nhóm giá trị categoryService.
   /** Nhận mã thể loại, chỉ xóa khi không còn sách tham chiếu. */
   remove(id) {
     if (DB.theLoaiCoSach(id)) return false; // Nếu Gọi DB.theLoaiCoSach, kết thúc nhánh này.
-    DB.data.theLoai = DB.data.theLoai.filter(c => c.ma !== id); // Cập nhật theLoai của dữ liệu của DB.
+    DB.data.theLoai = DB.data.theLoai.filter(function (c) { return c.ma !== id; }); // Cập nhật theLoai của dữ liệu của DB.
     DB.save(); // Gọi DB.save để lưu dữ liệu.
     return true; // Trả về true.
   }, // Chặn xóa khi còn sách thuộc thể loại. Khi được phép, lọc bỏ mã và lưu.
@@ -32,16 +32,16 @@ const categoryService = { // Tạo nhóm giá trị categoryService.
 // Biểu mẫu thể loại
 'use strict'; // Thực hiện câu lệnh.
 /** Điều khiển biểu mẫu và danh sách thể loại. */
-const TheLoai = (() => {
+const TheLoai = (function () {
   let selected = null; // Gán giá trị ban đầu cho selected.
   let f; // Khai báo f.
 
   // Sắp xếp: mặc định theo tên thể loại A → Z
   const sortSt = { key: 'ten', dir: 'asc' }; // Tạo nhóm giá trị sortSt.
   const COLS = { // Khai báo các cột được phép sắp xếp.
-    ten: { label: 'Tên thể loại', type: 'text', get: (t) => t.ten },
-    ma: { label: 'Mã thể loại', type: 'text', get: (t) => t.ma },
-    soSach: { label: 'Số đầu sách', type: 'num', get: (t) => t.soSach }
+    ten: { label: 'Tên thể loại', type: 'text', get: function (t) { return t.ten; } },
+    ma: { label: 'Mã thể loại', type: 'text', get: function (t) { return t.ma; } },
+    soSach: { label: 'Số đầu sách', type: 'num', get: function (t) { return t.soSach; } }
   };
 
   function capNhatLuaChon() { // Bật nút sửa, xóa theo dòng đã chọn.
@@ -57,7 +57,7 @@ const TheLoai = (() => {
     $('#tlSua').onclick = sua; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#tlXoa').onclick = xoa; // Gắn hàm xử lý khi bấm vào phần tử.
     $('#tlMoi').onclick = lamMoi; // Gắn hàm xử lý khi bấm vào phần tử.
-    $('#tlBody').addEventListener('click', (e) => {
+    $('#tlBody').addEventListener('click', function (e) {
       const tr = e.target.closest('tr[data-id]'); // Gọi e.target.closest; lưu vào tr.
       if (tr) chon(tr.dataset.id); // Chọn dòng nếu tìm thấy dòng được bấm.
     });
@@ -115,8 +115,7 @@ const TheLoai = (() => {
 
   function render() { // Lọc và hiển thị danh sách.
     if (!f) return; // Nếu điều kiện đúng, thực hiện nhánh được ghi ở dòng này.
-    const ds = SortUI.sort(DB.data.theLoai.map((t) =>
-      ({ ...t, soSach: DB.data.sach.filter((s) => s.tl === t.ma).length })), sortSt, COLS);
+    const ds = SortUI.sort(DB.data.theLoai.map(function (t) { return Object.assign({}, t, { soSach: DB.data.sach.filter(function (s) { return s.tl === t.ma; }).length }); }), sortSt, COLS);
     AdminView.categories(ds, selected); // Gọi AdminView.categories.
   } // Lọc, sắp xếp và hiển thị dữ liệu.
 
